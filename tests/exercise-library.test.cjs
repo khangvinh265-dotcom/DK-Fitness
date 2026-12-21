@@ -2,10 +2,22 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 global.window = {};
 require('../assets/js/data.js');
+require('../assets/js/exercise-aliases.js');
 require('../assets/js/exercise-library.js');
 const { EX } = window.FITNHA_DATA;
 const { list, primary, secondary, regions } = window.DK_EXERCISE_LIBRARY;
 const ids = (mode, filter, query = '') => list(mode,filter,query).map(e => e.id);
+test('catalogue aliases only resolve to existing DK exercises',()=>{
+  const records = require('../reference/movekit/exercises.json');
+  assert.equal(new Set(records.map(e=>e.slug)).size,697);
+  assert.ok(records.every(e=>!e.preview && !e.poster));
+  for(const [id,names] of Object.entries(window.DK_SEARCH_NAMES)){
+    for(const name of names) assert.ok(ids('all','all',name).includes(id),name);
+  }
+  assert.equal(ids('gym','all','Angled Leg Press')[0],'leg_press');
+  assert.equal(ids('all','lats','Front Lat Pulldown')[0],'lat_pulldown');
+  assert.equal(ids('all','all','Press-Up')[0],'pushup');
+});
 
 test('existing exercise IDs remain unique and 24 interactive entries are added', () => {
   assert.equal(new Set(ids('all','all')).size,86);

@@ -3,12 +3,15 @@
 Ứng dụng web luyện tập **Calisthenics & Gym** toàn diện, chạy 100% trên trình duyệt:
 
 - **86 bài tập Calisthenics & Gym** (có bộ lọc riêng cho **Người mới**), checklist 4 điểm khóa form, lỗi sai & cách sửa, nhịp thở và biến thể dễ/khó.
-- **Mô hình 3D giải phẫu tương tác (`assets/js/mannequin3d-pro.js`)**: dựng khối mượt với ánh sáng Studio PBR, dụng cụ thật (tạ đòn, tạ đơn, xà đơn, xà kép, ghế, cáp), 3 chất liệu (`Sứ Titan`, `Đồng KKP`, `Carbon`), mở theo yêu cầu khi cần.
+- **Mô hình 3D tương tác** mở mặc định ở chế độ **Giải phẫu**. Màu đỏ chỉ cơ chính, màu hồng chỉ cơ phụ. Bật **Nhãn cơ** để xem tên nhóm cơ. Nhấn **Giải phẫu** để lần lượt đổi sang VĐV, Sứ Titan, Đồng KKP, Carbon và trở về kiểu ban đầu.
 - **Camera AI soi form (`assets/js/ai-coach.js`)**: xử lý 100% cục bộ bằng MediaPipe Pose (không tải video lên mạng), khung căn góc đứng cho người mới, bắt lỗi nhún cầu vai (Shoulder Shrug), chụp ảnh khoảnh khắc sai tư thế và tính rep công bằng khi đẩy/kéo nặng chậm.
 - **Trợ lý PT AI (`assets/js/chatbot.js`)**: Hybrid RAG đọc trực tiếp 86 bài tập + chỉ số BMI/TDEE cá nhân + tab **Dạy Bot** tự nạp kiến thức (hỗ trợ xuất/nhập JSON & tùy chọn Gemini API).
 - **Lịch tập 4 tuần**, **Dinh dưỡng (BMI/TDEE + 32 thực phẩm)**, **Động lực (32 thẻ lật + thở 64s)**, **Bấm giờ & tích điểm (tượng đồng 6 cấp)** và **Mô phỏng 10 ngày**.
 
 ## Thư viện bài tập
+- Trong **Xem mô hình 3D mẫu**, kéo thanh **Tua động tác** để dừng tại một thời điểm. Kéo trên nhân vật để xoay, chọn **Phát** để tiếp tục. Đồng hồ hiển thị thời gian của một chu kỳ ở tốc độ chuẩn.
+- **Đạp đùi máy nghiêng 45°** và **Đạp bắp chân máy** dùng chung khung ray, với vị trí bàn đạp riêng cho từng bài. **Kéo xô cáp cao** và **Kéo xô một tay về hông** sử dụng thanh ngang hoặc tay cầm đơn. Chồng tạ di chuyển theo độ dài đoạn cáp kéo ra.
+- Các tên tìm kiếm bổ sung được chọn lọc từ [MoveKit](https://movekit.com) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Danh mục tham khảo và cách cập nhật](reference/movekit/README.md). Mô hình và hoạt ảnh chạy bằng Three.js cục bộ.
 - Cả 24 biến thể Calisthenics mới đều có chuyển động 3D và Camera AI. 22 bài đếm lần, Hollow Hold và Tuck L-Sit tính thời gian giữ. Với Archer Push-up và Cossack Squat, mỗi lần trở về giữa tính một lần. Negative Pull-up tính khi kết thúc pha hạ.
 - Chọn bài rồi mở **Xem mô hình 3D mẫu** hoặc **Quét camera chỉnh form**. Chọn **Chạy mô phỏng thử** để xem cách phân tích mà không bật webcam. Camera thật cần quyền truy cập, localhost hoặc HTTPS và kết nối mạng để tải MediaPipe. Three.js r149 được đóng gói cùng ứng dụng.
 - Đặt máy cố định theo góc gợi ý, giữ tư thế đầu đến hết đếm ngược. Các chỉ số dựa trên hình chiếu 2D và có thể nhiễu, nhất là khi khớp bị che hoặc biên độ nhỏ. Camera không đo trực tiếp chuyển động xương bả vai, lực dây hỗ trợ hoặc tiếp xúc lưng với thảm.

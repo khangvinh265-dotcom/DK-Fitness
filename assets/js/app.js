@@ -74,7 +74,7 @@
           E.setEx(S.ex, { snap: true });
           setViewBtns('def');
         });
-        panel && panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        $('#stageHome').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
   }
@@ -131,12 +131,11 @@
   });
 
   /* Nút đổi phong cách nhân vật 3D */
-  const SKIN_ORDER = [['athlete', 'VĐV'], ['porcelain', 'Sứ Titan'], ['bronze', 'Đồng KKP'], ['carbon', 'Carbon']];
-  let skinIx = 0;
+  const SKIN_ORDER = [['anatomy', 'Giải phẫu'], ['athlete', 'VĐV'], ['porcelain', 'Sứ Titan'], ['bronze', 'Đồng KKP'], ['carbon', 'Carbon']];
   const skinBtn = $('#skinBtn');
   if (skinBtn) {
     skinBtn.onclick = () => {
-      skinIx = (skinIx + 1) % SKIN_ORDER.length;
+      const skinIx = (SKIN_ORDER.findIndex(([key]) => key === E.getSkin?.()) + 1) % SKIN_ORDER.length;
       const [k, lbl] = SKIN_ORDER[skinIx];
       E.setSkin && E.setSkin(k);
       skinBtn.textContent = lbl;
@@ -276,6 +275,24 @@
   $('#zin').onclick = () => E.zoom && E.zoom(0.85);
   $('#zout').onclick = () => E.zoom && E.zoom(1.18);
   let libPlay = true, libSpd = 1;
+  if (E.ok) {
+    const seek = $('#motionPhase'), readout = $('#motionTime');
+    const seconds = v => v.toFixed(1).replace('.',',');
+    $('#motionSeek').hidden = false;
+    E.onProgress = (fraction,duration) => {
+      if (!is3dOpen || PL.on) return;
+      seek.value = Math.round(fraction*1000);
+      const time = seconds(fraction*duration)+' / '+seconds(duration)+' s';
+      if (readout.textContent !== time) {
+        readout.textContent = time;
+        seek.setAttribute('aria-valuetext',time);
+      }
+    };
+    seek.oninput = () => {
+      if (libPlay) $('#play').click();
+      E.seek(Number(seek.value)/1000);
+    };
+  }
   $('#play').onclick = () => { libPlay = !libPlay; E.play && E.play(libPlay); $('#play').textContent = libPlay ? 'Tạm dừng' : 'Phát'; };
   $('#spd').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; libSpd = +b.dataset.s; E.speed && E.speed(libSpd); $$('#spd [data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $('#lab').onclick = () => { const on = $('#lab').getAttribute('aria-pressed') !== 'true'; $('#lab').setAttribute('aria-pressed', on); E.labels && E.labels(on); };

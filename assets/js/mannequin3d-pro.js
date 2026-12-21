@@ -66,7 +66,8 @@ window.createMannequin3D = function({ MUS, EXM }) {
   })();
 
   /* ==================== ÁNH SÁNG STUDIO 4 ĐIỂM ==================== */
-  scene.add(new T.HemisphereLight(0xf6f9ff, 0x102822, 0.38));
+  const sky = new T.HemisphereLight(0xf6f9ff, 0x102822, 0.38);
+  scene.add(sky);
 
   const key = new T.DirectionalLight(0xfff7eb, 1.35);
   key.castShadow = true;
@@ -111,6 +112,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
   grid.material.transparent = true;
   grid.material.opacity = 0.14;
   floorGrp.add(grid);
+  const shadowFloor = new T.ShadowMaterial({ color: 0x293338, opacity: 0.14 });
 
   /* ==================== VẬT LIỆU PBR CAO CẤP ==================== */
   const SPH = new T.SphereGeometry(1, 32, 24);
@@ -149,6 +151,30 @@ window.createMannequin3D = function({ MUS, EXM }) {
   });
 
   const mm = {};
+  // A shared greyscale fibre texture follows the length of each muscle.
+  // Mipmaps soften the lines as the viewer zooms out.
+  function fibreTexture() {
+    const size = 128, pixels = new Uint8Array(size * size * 4);
+    for (let y = 0; y < size; y++) {
+      const v = y / (size - 1) * 2 - 1;
+      for (let x = 0; x < size; x++) {
+        const u = x / (size - 1) * 2 - 1;
+        const phase = (u * (1 + .22 * v * v) + .04 * Math.sin(v * 3)) * 43;
+        const grain = 12 * Math.sin(phase) + 7 * Math.sin(phase * 1.7);
+        const value = Math.round(230 + grain - 53 * u * u - 32 * v * v);
+        const i = (y * size + x) * 4;
+        pixels[i] = pixels[i + 1] = pixels[i + 2] = value;
+        pixels[i + 3] = 255;
+      }
+    }
+    const texture = new T.DataTexture(pixels, size, size);
+    texture.generateMipmaps = true;
+    texture.magFilter = T.LinearFilter;
+    texture.minFilter = T.LinearMipmapLinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+  }
+  const fibres = fibreTexture();
   for (const k in MUS) {
     mm[k] = new T.MeshPhysicalMaterial({
       color: 0xc7d0dc, roughness: 0.38, metalness: 0.10,
@@ -223,6 +249,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
       const ny = y * h;
       // Uốn cong nhẹ ôm theo lồng ngực / chi
       const nz = zMod * d - curveX * (x * x);
+      geo.attributes.uv.setXY(i, ((w > h ? y : x) + 1) / 2, ((w > h ? x : y) + 1) / 2);
       pos.setXYZ(i, nx, ny, nz);
     }
     geo.computeVertexNormals();
@@ -323,8 +350,11 @@ window.createMannequin3D = function({ MUS, EXM }) {
     { y: 0.102, rx: 0.066, rzF: 0.082, rzB: 0.068, oz: 0.012 }, // Hàm
     { y: 0.145, rx: 0.084, rzF: 0.096, rzB: 0.094, oz: 0.005 }, // Thái dương / Mắt
     { y: 0.195, rx: 0.088, rzF: 0.096, rzB: 0.102, oz: -0.002 }, // Trán
-    { y: 0.242, rx: 0.068, rzF: 0.076, rzB: 0.082, oz: -0.005 },
-    { y: 0.268, rx: 0.012, rzF: 0.014, rzB: 0.014, oz: -0.005 }
+    { y: 0.222, rx: 0.082, rzF: 0.09, rzB: 0.099, oz: -0.004 },
+    { y: 0.246, rx: 0.067, rzF: 0.076, rzB: 0.082, oz: -0.005 },
+    { y: 0.263, rx: 0.044, rzF: 0.05, rzB: 0.054, oz: -0.005 },
+    { y: 0.272, rx: 0.022, rz: 0.025, oz: -0.005 },
+    { y: 0.275, rx: 0, rz: 0, oz: -0.005 }
   ], 32);
 
   // Cổ giải phẫu (cơ ức đòn chũm nhẹ)
@@ -335,8 +365,8 @@ window.createMannequin3D = function({ MUS, EXM }) {
   ], 22);
 
   // Các mảng cơ giải phẫu điêu khắc sẵn
-  const pecGeo = musclePlate(0.083, 0.069, 0.027, 0.020, 0.88);
-  const latGeo = musclePlate(0.068, 0.125, 0.026, 0.024, 0.55);
+  const pecGeo = musclePlate(0.089, 0.072, 0.033, 0.014, 0.94);
+  const latGeo = musclePlate(0.077, 0.132, 0.034, 0.018, 0.60);
   const trapGeo = musclePlate(0.068, 0.068, 0.022, 0.018, 0.7);
   const abBlockGeo = musclePlate(0.033, 0.024, 0.012, 0.004, 0.94, 14);
   const obliqueGeo = musclePlate(0.034, 0.088, 0.032, 0.015, 0.85);
@@ -362,6 +392,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
   };
   const grp = (par, n, x, y, z) => {
     const g = new T.Group();
+    g.name = n;
     g.position.set(x, y, z);
     par.add(g);
     M[n] = g;
@@ -390,16 +421,16 @@ window.createMannequin3D = function({ MUS, EXM }) {
   M.root = root;
   scene.add(root);
 
-  // The muscle label and hit test follow a fabric yoke, with no separate
-  // anatomical geometry outside the shorts.
-  add(root, pelvisGeo, shortsMat);
+  // Each style shares one animated skeleton. Only clothing and surface details change.
+  const apparel = [], anatomy = [];
+  add(root,pelvisGeo,shortsMat);
   mark(root, 'pelvis', 0, 0.03, 0, 0.105);
   const yoke = sculptLoft([
     {y:0.04,rx:0.178,rzF:0.105,rzB:0.138,square:0.30},
     {y:0.065,rx:0.172,rzF:0.101,rzB:0.132,square:0.28},
     {y:0.083,rx:0.165,rzF:0.098,rzB:0.123,square:0.20}
   ],40);
-  mu(root, 'glutes', yoke, 0,0,0);
+  mu(root,'glutes',yoke,0,0,0);
   band(root,shortsMat,0.099,0.039,0.155,0.116);
   band(root,edgeMat,0.113,0.005,0.156,0.117);
 
@@ -413,9 +444,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
     // Piping stays on the outer seam as the thigh flexes.
     const seam = add(hip,BOX,edgeMat,s*0.098,-0.149,0.002,0.005,0.17,0.011);
     seam.rotation.z = -s*0.032;
-    mu(hip,'quads',quadMainGeo,s*0.007,-0.321,0.059,0.15,s*0.08,0,0.94,0.41,0.61);
-    mu(hip,'quads',quadOutGeo,s*0.047,-0.318,0.030,0.10,s*0.77,0,0.9,0.42,0.62);
-    mu(hip,'hams',hamGeo,s*0.006,-0.321,-0.054,-0.14,Math.PI-s*0.08,0,0.92,0.43,0.64);
+    mu(hip,'quads',quadMainGeo,s*.007,-.321,.059,.15,s*.08,0,.94,.41,.61);
+    mu(hip,'quads',quadOutGeo,s*.047,-.318,.030,.10,s*.77,0,.9,.42,.62);
+    mu(hip,'hams',hamGeo,s*.006,-.321,-.054,-.14,Math.PI-s*.08,0,.92,.43,.64);
 
     const kn = grp(hip, L + 'Knee', 0, -0.43, 0);
     add(kn, SPH, bodyMat, 0, 0, 0.008, 0.049, 0.052, 0.048);
@@ -444,6 +475,22 @@ window.createMannequin3D = function({ MUS, EXM }) {
     }
     for (let i=0; i<3; i++) add(shoe,BOX,sockMat,0,0.001-i*0.002,0.037+i*0.017,0.052,0.004,0.006);
     an.add(shoe);
+    apparel.push(shoe);
+    const foot = new T.Group();
+    an.add(foot);
+    anatomy.push(foot);
+    const instep = sculptLoft([
+      {y:-.078,rx:.003,rz:.008,oz:.034},{y:-.066,rx:.027,rz:.03,oz:.04},
+      {y:-.037,rx:.037,rz:.045,oz:.026},{y:0,rx:.036,rz:.048,oz:.019},
+      {y:.036,rx:.037,rz:.032,oz:.03},{y:.079,rx:.041,rz:.025,oz:.043},
+      {y:.107,rx:.047,rz:.024,oz:.047},{y:.133,rx:.043,rz:.019,oz:.051},
+      {y:.151,rx:.029,rz:.011,oz:.055},{y:.157,rx:0,rz:0,oz:.055}
+    ],24);
+    add(foot,instep,bodyMat).rotation.x=Math.PI/2;
+    for(let i=0;i<5;i++) {
+      const radius=.011-.001*i;
+      add(foot,SPH,bodyMat,s*(-.032+.017*i),-.059,.151-.004*i,radius,radius,.024-.0015*i);
+    }
     mark(an, L + 'Heel', 0, -0.04, -0.045, 0.036);
     mark(an, L + 'Toe', 0, -0.045, 0.145, 0.027);
   }
@@ -500,7 +547,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
     lock.rotation.set(0.26,0.34,-0.28);
   }
   const lipMat = kit(0x773c30);
-  add(nk,SPH,bodyMat,0,0.132,0.099,0.012,0.022,0.013).rotation.x = -0.25;
+  const nose = add(nk,SPH,bodyMat,0,0.132,0.099,0.012,0.022,0.013);
+  nose.rotation.x = -0.25;
+  apparel.push(nose);
   add(nk,SPH,lipMat,0,0.108,0.096,0.021,0.0025,0.004);
   for (const sign of [-1,1]) {
     add(nk,SPH,bodyMat,sign*0.082,0.141,-0.005,0.012,0.023,0.014);
@@ -512,7 +561,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
   mark(nk, 'head', 0, 0.158, 0.012, 0.11);
 
   // Vai (Deltoid ôm khít), Tay trước, Tay sau, Cẳng tay & Bàn tay điêu khắc + Tạ đơn
-  const dbMeshes = [];
+  const dbMeshes = [], hands = [];
   for (const [L, s] of SIDES) {
     const sh = grp(ch, L + 'Sh', s * 0.194, 0.218, 0);
     add(sh, SPH, bodyMat, 0, -0.012, 0, 0.065, 0.072, 0.065);
@@ -524,12 +573,12 @@ window.createMannequin3D = function({ MUS, EXM }) {
     mu(sh, 'triceps', tricepGeo, s * 0.008, -0.132, -0.044, 0, Math.PI - s * 0.14, 0);
 
     const el = grp(sh, L + 'El', 0, -0.29, 0);
-    add(el, SPH, bodyMat, 0, 0, 0, 0.037, 0.037, 0.037);
+    add(el, SPH, bodyMat, 0, 0, 0, 0.042, 0.043, 0.042);
     mark(el, L + 'Elb', 0, 0, 0, 0.044);
     add(el, forearmGeo, bodyMat);
     // Băng cổ tay thể thao (đen + viền vàng đồng)
-    add(el, CYL, suitMat, 0, -0.215, 0, 0.031, 0.044, 0.029);
-    add(el, CYL, trimGoldMat, 0, -0.194, 0, 0.032, 0.006, 0.030);
+    add(el, CYL, suitMat, 0, -.215, 0, .031, .044, .029);
+    add(el, CYL, trimGoldMat, 0, -.194, 0, .032, .006, .030);
 
     const wr = grp(el, L + 'Wr', 0, -0.25, 0);
     mark(wr, L + 'WrP', 0, 0, 0, 0.03);
@@ -539,6 +588,19 @@ window.createMannequin3D = function({ MUS, EXM }) {
       add(wr, SPH, bodyMat, 0, -0.069, (finger - 1.5) * 0.015 + 0.005, 0.022, 0.023, 0.009);
     }
     add(wr, SPH, bodyMat, -s * 0.019, -0.045, 0.025, 0.012, 0.022, 0.012).rotation.x = -0.42;
+    const closed = wr.children.filter(o => o.isMesh);
+    const palm = new T.Group();
+    palm.visible = false;
+    wr.add(palm);
+    hands.push({wr, closed, palm, s});
+    add(palm,SPH,bodyMat,0,0,0,.029,.027,.029);
+    add(palm,SPH,bodyMat,0,-.013,.039,.043,.021,.061);
+    for (let i=0; i<4; i++) {
+      const x = s*(i-1.5);
+      const length = [.04,.043,.04,.033][i];
+      add(palm,SPH,bodyMat,x*.021,-.023,.063+length,.009,.009,length+.012).rotation.y=x*.11;
+    }
+    add(palm,SPH,bodyMat,-s*.041,-.018,.048,.012,.013,.036).rotation.y=-s*.65;
 
     // Tạ đơn lục giác chuẩn Gym (đặt khít trong lòng bàn tay nắm)
     const db = new T.Group();
@@ -746,13 +808,39 @@ window.createMannequin3D = function({ MUS, EXM }) {
 
   // 7. Khung xà đơn Power Tower (Pull-up / Chin-up / Hanging Leg Raise)
   const pullupBar = new T.Group(); scene.add(pullupBar);
+  // Bar centre, overhand grip and palm-to-wrist offset for the strict pull-up.
+  const strictBar = { y:2.12, z:.135, halfGrip:.255, palm:.054 };
+  // Model the overhand grip around the rubber sleeve in bar coordinates.
+  for (const hand of hands) {
+    const grip=hand.overhand=new T.Group();
+    hand.wr.add(grip);
+    grip.position.y=-strictBar.palm;
+    grip.rotation.x=Math.PI;
+    grip.visible=false;
+    add(grip,SPH,bodyMat,0,-.049,-.005,.03,.026,.026);
+    add(grip,SPH,bodyMat,0,-.016,-.031,.044,.043,.015).rotation.x=-.35;
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.019;
+      const path=Array.from({length:10},(_,j)=>{
+        const angle=-1.28+j*.395;
+        return new T.Vector3(x,.033*Math.cos(angle),.033*Math.sin(angle));
+      });
+      add(grip,new T.TubeGeometry(new T.CatmullRomCurve3(path),16,.0096,8),bodyMat);
+      add(grip,SPH,bodyMat,x,path[9].y,path[9].z,.0096,.0096,.0096);
+    }
+    add(grip,SPH,bodyMat,-hand.s*.031,-.033,.008,.013,.013,.032).rotation.x=-.32;
+  }
+  const barGrips = [], barSides = [];
   const puTop = cc(pullupBar, chromeMat, 0, 0, Math.PI / 2); puTop.scale.set(0.020, 1.38, 0.020); puTop.position.set(0, 2.22, 0);
+  puTop.name = 'Pull-up bar';
   for (const s of [-1, 1]) {
     const grip = cc(pullupBar, rubberMat, 0, 0, Math.PI / 2); grip.scale.set(0.024, 0.24, 0.024); grip.position.set(s * 0.36, 2.22, 0);
     const post = cp(pullupBar, steelDarkMat); post.scale.set(0.062, 2.26, 0.062); post.position.set(s * 0.66, 1.13, 0);
     const foot = cp(pullupBar, steelDarkMat); foot.scale.set(0.085, 0.048, 0.88); foot.position.set(s * 0.66, 0.024, 0);
     const brace = cp(pullupBar, steelMidMat); brace.scale.set(0.04, 0.36, 0.04); brace.rotation.z = s * 0.78; brace.position.set(s * 0.54, 2.08, 0);
     const ring = cp(pullupBar, trimGoldMat); ring.scale.set(0.072, 0.025, 0.072); ring.position.set(s * 0.66, 2.18, 0);
+    barGrips.push({grip,s});
+    barSides.push({s,parts:[post,brace,ring]});
   }
   const puRearCross = cp(pullupBar, steelDarkMat); puRearCross.scale.set(1.36, 0.05, 0.05); puRearCross.position.set(0, 0.06, -0.38);
   pullupBar.visible = false;
@@ -779,20 +867,6 @@ window.createMannequin3D = function({ MUS, EXM }) {
   const cLowPulley = addPulley(cableTower, 0, 0.80, 0.60, 0.055);
   const cLine = cc(cableTower, cableWireMat);
   const cBar = cc(cableTower, chromeMat, 0, 0, Math.PI / 2); cBar.scale.set(0.016, 0.78, 0.016);
-  // Single handle with a triangular strap ending at the moving cable clip.
-  const soloGrip = new T.Group(); cableTower.add(soloGrip);
-  const crossGrip = cc(soloGrip,knurlMat,Math.PI/2);
-  crossGrip.scale.set(0.015,0.15,0.015);
-  const straps = [cc(soloGrip,trimGoldMat),cc(soloGrip,trimGoldMat)];
-  soloGrip.visible = false;
-  // Ghế + con lăn khóa đùi cho Lat Pulldown
-  const latSeatGrp = new T.Group(); cableTower.add(latSeatGrp);
-  const lsPad = cp(latSeatGrp, leatherMat); lsPad.scale.set(0.36, 0.06, 0.42); lsPad.position.set(0, 0.46, 0.0);
-  const lsPost = cp(latSeatGrp, steelDarkMat); lsPost.scale.set(0.065, 0.46, 0.065); lsPost.position.set(0, 0.23, 0.0);
-  const lsKneePost = cp(latSeatGrp, steelMidMat); lsKneePost.scale.set(0.048, 0.68, 0.048); lsKneePost.position.set(0, 0.34, 0.34);
-  const lsKneePad = cc(latSeatGrp, leatherMat, 0, 0, Math.PI / 2); lsKneePad.scale.set(0.055, 0.46, 0.055); lsKneePad.position.set(0, 0.68, 0.28);
-  const lsBase = cp(latSeatGrp, steelDarkMat); lsBase.scale.set(0.42, 0.045, 0.92); lsBase.position.set(0, 0.022, 0.34);
-  latSeatGrp.visible = false;
   // Ghế dài + bàn đạp chân cho Seated Cable Row (ròng rọc kéo ngang ngang tầm bụng)
   const rowSeatGrp = new T.Group(); cableTower.add(rowSeatGrp);
   const rsPad = cp(rowSeatGrp, leatherMat); rsPad.scale.set(0.34, 0.065, 0.86); rsPad.position.set(0, 0.44, -0.34);
@@ -818,26 +892,8 @@ window.createMannequin3D = function({ MUS, EXM }) {
   cableCrossover.visible = false;
 
   // 11. Máy đạp đùi nghiêng 45° (45° Leg Press & Calf Press)
-  const legPressMachine = new T.Group(); scene.add(legPressMachine);
-  const lpBase = cp(legPressMachine, steelDarkMat); lpBase.scale.set(0.76, 0.06, 1.72); lpBase.position.set(0, 0.03, 0.12);
-  const lpBack = cp(legPressMachine, leatherMat); lpBack.scale.set(0.46, 0.075, 0.84); lpBack.rotation.x = 0.78; lpBack.position.set(0, 0.702, -0.40);
-  const lpBackTrim = cp(legPressMachine, trimGoldMat); lpBackTrim.scale.set(0.466, 0.012, 0.846); lpBackTrim.rotation.x = 0.78; lpBackTrim.position.set(0, 0.674, -0.428);
-  const lpSeat = cp(legPressMachine, leatherMat); lpSeat.scale.set(0.46, 0.07, 0.34); lpSeat.rotation.x = 0.22; lpSeat.position.set(0, 0.36, 0.02);
-  const lpPostBack = cp(legPressMachine, steelDarkMat); lpPostBack.scale.set(0.08, 0.68, 0.08); lpPostBack.position.set(0, 0.34, -0.52);
-  const lpPostFront = cp(legPressMachine, steelDarkMat); lpPostFront.scale.set(0.08, 1.56, 0.08); lpPostFront.position.set(0, 0.78, 0.86);
-  for (const s of [-1, 1]) {
-    const rail = cc(legPressMachine, chromeMat, Math.PI / 4); rail.scale.set(0.022, 1.52, 0.022); rail.position.set(s * 0.26, 0.84, 0.42);
-    const grip = cc(legPressMachine, rubberMat, Math.PI / 2); grip.scale.set(0.018, 0.24, 0.018); grip.position.set(s * 0.29, 0.44, -0.02);
-  }
-  const lpSled = new T.Group(); legPressMachine.add(lpSled);
-  const lpPlate = cp(lpSled, steelMidMat); lpPlate.scale.set(0.58, 0.42, 0.045); lpPlate.rotation.x = -0.78;
-  const lpPlateTrim = cp(lpSled, trimGoldMat); lpPlateTrim.scale.set(0.59, 0.02, 0.05); lpPlateTrim.rotation.x = -0.78; lpPlateTrim.position.set(0, 0.14, -0.14);
-  for (const s of [-1, 1]) {
-    const horn = cc(lpSled, chromeMat, 0, 0, Math.PI / 2); horn.scale.set(0.022, 0.24, 0.022); horn.position.set(s * 0.36, 0.06, 0.08);
-    const w1 = cc(lpSled, plateMat, 0, 0, Math.PI / 2); w1.scale.set(0.165, 0.042, 0.165); w1.position.set(s * 0.38, 0.06, 0.08);
-    const r1 = cc(lpSled, plateRingMat, 0, 0, Math.PI / 2); r1.scale.set(0.168, 0.008, 0.168); r1.position.set(s * 0.38, 0.06, 0.08);
-  }
-  legPressMachine.visible = false;
+  const stations = window.createDKStations(T,scene,{chromeMat,rubberMat,trimGoldMat,syncCableSeg});
+  const ankleTarget = new T.Vector3(), gripTarget = new T.Vector3();
 
   // 12. Máy Gym có ghế ngồi + tạ khối (Chest Press / Pec Deck / Leg Extension / Leg Curl)
   const seatedMachine = new T.Group(); scene.add(seatedMachine);
@@ -960,8 +1016,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
       post(h, A) { h.solve(2, v => { A._kf[2].p.rx = A._kf[3].p.rx = v; }, () => h.Y('scap') - 0.12, A._kf[0].p.rx, 89.5); } },
     pike_pushup: { dur: 3.2, ground: 'frame', sup: ['lToe', 'rToe', 'lWrP', 'rWrP'], prop: 'mat', view: { th: 68, ph: 76 },
       kf: [[0, PIKE, 'Đẩy hông cao thành chữ V ngược'], [0.14, PIKE, 'Hít vào · đưa đỉnh đầu hướng chếch về trước'], [0.48, { ...PIKE, lE: -88, rE: -88, lSx: -120, rSx: -120, py: -0.12 }, 'Gập khuỷu 90°, vai chịu tải chính'], [0.6, { ...PIKE, lE: -88, rE: -88, lSx: -120, rSx: -120, py: -0.12 }, 'Thở ra · đẩy mạnh vai trở lại chữ V']] },
-    pullup: { dur: 3.4, ground: 'none', prop: 'pullupbar', view: { th: 42, ph: 80 },
-      kf: [[0, HANG, 'Treo thẳng tay, kéo bả vai xuống xa tai'], [0.12, HANG, 'Thở ra · kéo khuỷu tay hướng xuống hông'], [0.45, PULLTOP, 'Cằm vượt thanh xà, siết chặt lưng xô'], [0.6, PULLTOP, 'Hít vào · hạ chậm 3 giây có kiểm soát']] },
+    pullup: { dur: 6, ground: 'none', prop: 'pullupbar', view: { th: 137, ph: 91 },
+      kf: [[0, {}, 'Treo người, tay duỗi dài'], [0, {}, 'Thở ra · kéo khuỷu tay xuống sát sườn'],
+           [1/3, {depth:1}, 'Cằm qua xà · giữ cổ tự nhiên'], [.5, {depth:1}, 'Hít vào · hạ người chậm, duỗi dần hai tay']] },
     chinup: { dur: 3.4, ground: 'none', prop: 'pullupbar', view: { th: 36, ph: 80 },
       kf: [[0, { ...HANG, lSz: 6, rSz: -6 }, 'Nắm ngửa tay rộng bằng vai'], [0.12, { ...HANG, lSz: 6, rSz: -6 }, 'Thở ra · siết tay trước và lưng xô kéo lên'], [0.45, { ...PULLTOP, lSz: 14, rSz: -14 }, 'Ngực trên sát xà, giữ thân yên'], [0.6, { ...PULLTOP, lSz: 14, rSz: -14 }, 'Hít vào · hạ chậm hết biên độ']] },
     dips: { dur: 3.2, ground: 'none', prop: 'dipbars', view: { th: 58, ph: 78 },
@@ -1180,8 +1237,82 @@ window.createMannequin3D = function({ MUS, EXM }) {
     p.nk = -p.rx * 0.22;
   }
 
+  // Move the shoulder girdle first, then flex the elbows.  The hip follows a
+  // shallow arc so the face clears the bar without projecting the chin forward.
+  const pullEase = v => { const x=clamp(v,0,1); return x*x*(3-2*x); };
+  function strictPullPose(p) {
+    const drive=p.depth;
+    const set=pullEase(drive/.22);
+    const lift=pullEase((drive-.103)/.897);
+    const arc=Math.sin(Math.PI*lift);
+    const pitch=-6-4*lift-5*arc;
+    p.rx=pitch;
+    p.sp=-4*lift;
+    p.nk=3+lift;
+    p.lHx=p.rHx=-pitch-5-2*lift;
+    p.lK=p.rK=6-2*lift;
+    p.lHz=-3; p.rHz=3;
+    p.lA=p.rA=4+29*pullEase(drive/.42);
+    for(const [side] of SIDES) {
+      const shoulder=M[side+'Sh'];
+      shoulder.position.y=.218+.032*(1-set)-.012*lift;
+      shoulder.position.z=-.014*lift;
+    }
+    setFK(p);
+    M.lSh.getWorldPosition(target);
+    const gap=.046+.107*lift+.062*arc;
+    const reach=Math.sqrt(.5397**2-(strictBar.halfGrip-target.x)**2-gap**2);
+    const drop=reach*(1-lift)+.037*lift;
+    root.position.y+=strictBar.y-strictBar.palm-drop-target.y;
+    root.position.z+=strictBar.z-gap-target.z;
+  }
+
   function contacts(A, P) {
     const id = A.id, depth = P.depth;
+    if (id==='pullup') {
+      // First the elbows open outwards, then they travel down towards the ribs.
+      const tuck=pullEase((depth-.42)/.56);
+      for (const [side,sign] of SIDES) {
+        target.set(sign*strictBar.halfGrip,strictBar.y-strictBar.palm,strictBar.z);
+        ik(LIMB[side+'a'],target,1,1.06-.96*tuck,-.32-1.37*tuck,-.42+.31*tuck);
+      }
+      return;
+    }
+    if (id === 'squat') {
+      // Keep hands just in front of the sternum throughout the descent.
+      for (const [side,sign] of SIDES) {
+        target.set(sign*.064,.175,.206+.034*depth).applyMatrix4(ch.matrixWorld);
+        ik(LIMB[side+'a'],target,1,.37,-1,.28);
+      }
+      return;
+    }
+    if (A.prop === 'leg_press') {
+      const angle = stations.pressPose(id === 'calf_press',depth,ankleTarget);
+      for (const [side, sign] of SIDES) {
+        target.copy(ankleTarget);
+        target.x *= sign;
+        ik(LIMB[side+'l'],target,1,.18,1,-1);
+        M[side+'Knee'].getWorldQuaternion(parentQ).invert();
+        M[side+'Ank'].quaternion.copy(parentQ).multiply(jointQ.setFromAxisAngle(axisX.set(1,0,0),angle));
+        ik(LIMB[side+'a'],target.set(sign*.257,.495,.008),1,.36,-1,-.65);
+      }
+      return;
+    }
+    if (A.prop === 'lat_pulldown' || A.prop === 'iliac_cable') {
+      stations.barPose(depth,gripTarget);
+      for (const [side, sign] of SIDES) {
+        ik(LIMB[side+'l'],target.set(sign*.145,.071,.475),1,.12,1,.6);
+        if (A.prop === 'lat_pulldown') {
+          target.copy(gripTarget);
+          target.x = sign*.35;
+          target.y -= .054;
+          ik(LIMB[side+'a'],target,1,1.06,-1-.68*depth,-.46);
+        } else if (sign<0) {
+          ik(LIMB.ra,target.set(-.145,.649,.212),1,.27,-.65,-1);
+        }
+      }
+      return;
+    }
     if (id === 't_bar_row') {
       lever.rotation.x = -(0.313 + 0.174*depth);
       lever.updateMatrixWorld(true);
@@ -1266,7 +1397,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
       M[side+'Sh'].position.y = .218 - (A.scap && !A.hand ? .05*P.depth : 0);
       M[side+'Sh'].position.z = A.scap && A.hand ? .07*(P.depth-.5)+.015 : 0;
     }
-    setFK(P); flats(A);
+    if (A.id==='pullup') strictPullPose(P);
+    else setFK(P);
+    flats(A);
     if (A.ground === 'frame' && A.sup) root.position.y -= minY(A.sup);
     else if (A.ground === 'init') root.position.y += A._dy || 0;
     root.position.y += P.lift + (A.support || 0);
@@ -1291,10 +1424,10 @@ window.createMannequin3D = function({ MUS, EXM }) {
     }
     if (A.contact) { upd(); flats(A); }
     orientHands(A);
-    syncDynamicProps(A);
+    syncDynamicProps(A,P.depth);
   }
 
-  function syncDynamicProps(A) {
+  function syncDynamicProps(A,depth) {
     if (!A || !A.prop) return;
     const pr = A.prop;
     if (A.band || A.slide) {
@@ -1329,12 +1462,11 @@ window.createMannequin3D = function({ MUS, EXM }) {
     } else if (pr === 'bench_hip') {
       mk.pelvis.getWorldPosition(tv);
       barbell.position.set(tv.x, tv.y + 0.09, tv.z + 0.03);
+    } else if (pr === 'lat_pulldown') {
+      stations.pull(false,gripTarget,depth);
     } else if (pr === 'iliac_cable') {
-      const palm = soloGrip.position.set(0,-0.054,0.005).applyMatrix4(M.lWr.matrixWorld).sub(cableTower.position);
-      const line = direction.set(0,2.02,0.08).sub(palm).normalize().multiplyScalar(0.104);
-      syncCableSeg(cLine,0,2.02,0.08,palm.x+line.x,palm.y+line.y,palm.z+line.z);
-      for (let i=0; i<2; i++) syncCableSeg(straps[i],0,0,i ? 0.072 : -0.072,line.x,line.y,line.z,0.006);
-    } else if (pr === 'lat_pulldown' || pr === 'cable_pushdown' || pr === 'seated_row' || pr === 'cable') {
+      stations.pull(true,gripTarget.set(0,-.054,.005).applyMatrix4(M.lWr.matrixWorld),depth);
+    } else if (pr === 'cable_pushdown' || pr === 'seated_row' || pr === 'cable') {
       mk.lWrP.getWorldPosition(tv);
       mk.rWrP.getWorldPosition(tv2);
       const lx = (tv.x + tv2.x) / 2 - cableTower.position.x;
@@ -1355,12 +1487,6 @@ window.createMannequin3D = function({ MUS, EXM }) {
       ccHandR.position.set(rx, ry, rz);
       syncCableSeg(ccLineL, 0.92, 1.88, -0.18, lx, ly, lz);
       syncCableSeg(ccLineR, -0.92, 1.88, -0.18, rx, ry, rz);
-    } else if (pr === 'leg_press') {
-      mk.lToe.getWorldPosition(tv);
-      mk.rToe.getWorldPosition(tv2);
-      const fy = (tv.y + tv2.y) / 2 - legPressMachine.position.y;
-      const fz = (tv.z + tv2.z) / 2 - legPressMachine.position.z;
-      lpSled.position.set(0, fy - 0.067, fz + 0.125);
     } else if (pr === 'chest_press') {
       mk.lWrP.getWorldPosition(tv);
       mk.rWrP.getWorldPosition(tv2);
@@ -1403,6 +1529,12 @@ window.createMannequin3D = function({ MUS, EXM }) {
     const phase = clamp((t - a.t) / (tb - a.t), 0, 1);
     const u = phase ** 3 * (10 + phase * (-15 + 6 * phase));
     for (const k in DEF) OUT[k] = a.p[k] + (b.p[k] - a.p[k]) * u;
+    if (A.id==='pullup') {
+      // Progress is linear in time. Each joint applies its own easing.
+      OUT.depth = a.p.depth + (b.p.depth-a.p.depth)*phase;
+      A._cue = OUT.depth < .16 ? (i===1 ? 'Hạ bả vai trước · giữ tay dài' : 'Duỗi tay về tư thế treo') : a.c;
+      return OUT;
+    }
 
     if (A.floorPull) hingePose(OUT, A.id === 'deadlift');
     let c = null; for (let j = i; j >= 0 && c == null; j--) c = K[j].c;
@@ -1509,6 +1641,14 @@ window.createMannequin3D = function({ MUS, EXM }) {
       A.flat = {lf:F,rf:F};
     }
     if (id === 't_bar_row') { A.contact = true; A.handAxis = 0; }
+    if (A.prop === 'leg_press') { A.contact = true; A.handAxis = 0; }
+    if (id === 'squat') A.contact = true;
+    if (A.prop === 'lat_pulldown' || A.prop === 'iliac_cable') {
+      A.contact = true;
+      A.pins = null;
+      A.flat = {lf:F,rf:F};
+      if (A.prop === 'lat_pulldown') A.handAxis = 180;
+    }
     if (id.includes('squat')) A.kneeOut = 0.18;
     if (id === 'bulgarian_split') {
       A.pins = ['ll','rl'];
@@ -1564,7 +1704,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
       const d = p.depth;
       if (A.bench) p.py = 0.566 - H0;
       if (id === 'chest_press_machine') p.depth = 1 - d;
-      if (A.prop === 'pullupbar') {
+      if (A.prop === 'pullupbar' && id!=='pullup') {
         const raise = id === 'hanging_leg_raise' || id === 'hanging_knee_raise';
         p.py = 1.16 - H0 + (raise ? 0 : A.scap ? .05*d : .44*d);
         p.pz = raise ? -0.08 * d : 0.028 * d;
@@ -1597,11 +1737,12 @@ window.createMannequin3D = function({ MUS, EXM }) {
       if (id === 'reverse_lunge') { p.py = -0.35 * d; p.pz = -0.31 * d; }
       if (id === 'reverse_lunge') { p.rA = -40 * d; }
       if (id === 'barbell_row' || id === 'db_row') p.lHx = p.rHx = -72;
-      if (id === 'leg_press' || id === 'calf_press') {
-        p.py = 0.5 - H0;
-        p.lHx = p.rHx = -90 - p.lK / 2;
-        if (id === 'leg_press') p.lA = p.rA = -p.lK / 2;
-        else p.lA = p.rA = -21 + 38 * d;
+      if (A.prop === 'leg_press') Object.assign(p,{py:.5-H0,rx:-40,nk:4});
+      if (id === 'lat_pulldown') Object.assign(p,{py:.595-H0,rx:-8-6*d,nk:7});
+      if (id === 'chinup') {
+        p.lK=p.rK=7+4*d;
+        p.lA=p.rA=24;
+        p.lHz=1; p.rHz=-1;
       }
       if (id === 'seated_cable_row') p.lHx = p.rHx = -87;
     }
@@ -1626,7 +1767,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
     if (A.bench) {
       for (const [side, sign] of SIDES) A._pins[side + 'l'].set(sign * 0.21, 0.076, 0.47);
     }
-    if (A.id === 'incline_bicep_curl' || A.id === 'iliac_lat_pulldown') {
+    if (A.id === 'incline_bicep_curl') {
       for (const [side,sign] of SIDES) A._pins[side+'l'].set(sign*0.177,0.076,0.53);
     }
     if (A.id === 'bulgarian_split') A._pins.rl.set(-0.14, 0.51, -0.68);
@@ -1645,21 +1786,58 @@ window.createMannequin3D = function({ MUS, EXM }) {
       }
     }
     if (A.prop === 'landmine') { z0 = -1.30; z1 = 0.85; }
-    if (A.prop === 'iliac_cable') { y1 = 2.13; z1 = 1.16; }
+    if (A.id==='pullup') { y0=0; y1=strictBar.y+.265; x0=-.72; x1=.72; z0=-.32; z1=.57; }
+    if (A.prop === 'leg_press') { y0=0; y1=1.54; z0=-.83; z1=1.12; x0=-.7; x1=.7; }
+    if (A.prop === 'lat_pulldown' || A.prop === 'iliac_cable') {
+      y0=0; y1=2.14; z0=-.38; z1=1; x0=-.56; x1=.56;
+    }
     if (A.prop === 'incline_curl') z0 = -0.76;
     A._b = { cx: (x0 + x1) / 2, cy: Math.max(0.45, (Math.max(0, y0) + y1) / 2), cz: (z0 + z1) / 2, dx: x1 - x0, dy: Math.max(0.9, y1 - Math.max(0, y0)), dz: z1 - z0 };
     A._ok = true;
   }
 
-  /* Tô màu cơ theo bảng màu cao cấp + 3 chế độ chất liệu (Sứ Titan / Đồng KKP / Carbon) */
+  // Keep equipment, joints and contact points unchanged across styles.
+  // Keep the original clothing and body meshes for the four alternate styles.
+  for (const joint of [root,spn,ch,M.lHip,M.rHip,M.lKnee,M.rKnee,M.lSh,M.rSh,M.lEl,M.rEl]) {
+    for (const child of joint.children) if (child.isMesh) apparel.push(child);
+  }
+  for (const child of nk.children) {
+    if (child.material === hairMat || child.material === lipMat) apparel.push(child);
+  }
+  const surface = window.createDKAnatomy(T,M,mm,fibres,coarse);
+  function styleScene() {
+    const studio = curSkin === 'anatomy';
+    stage.dataset.skin = curSkin;
+    for (const mesh of apparel) mesh.visible = !studio;
+    for (const mesh of anatomy) mesh.visible = studio;
+    surface.show(studio);
+    sockMat.color.setHex(studio ? 0x454c53 : 0xe6e9e4);
+    floor.material = studio ? shadowFloor : floorM;
+    grid.visible = ring1.visible = ring2.visible = !studio;
+    updateMat();
+    sky.groundColor.setHex(studio ? 0xe5e6e8 : 0x102822);
+    sky.intensity = studio ? .53 : .38;
+    key.intensity = studio ? 1.07 : 1.35;
+    key.shadow.radius = studio ? 6 : 1;
+    ren.shadowMap.type = studio ? T.PCFShadowMap : T.PCFSoftShadowMap;
+    key.color.setHex(studio ? 0xffffff : 0xfff7eb);
+    rimL.color.setHex(studio ? 0xf6faff : 0xe8d3a0);
+    rimR.color.setHex(studio ? 0xffffff : 0x9fd4ef);
+    ren.toneMappingExposure = studio ? .54 : .63;
+    theme();
+  }
+  function updateMat() {
+    matM.visible = curSkin !== 'anatomy' && ['mat','incline_bench'].includes(A?.prop);
+  }
   const jerseyZones = new Set(['abs','obliques','chest','lowback','back']);
   const SKINS = {
+    anatomy: { body:0x454c53,bodyRough:.72,bodyMetal:0,restMus:0x343c43,joint:0x42484f,suit:0x454c53 },
     athlete: { body:0xbb7957,bodyRough:0.68,bodyMetal:0,restMus:0xbb7957,joint:0x995940,suit:0x131b27 },
     porcelain: { body: 0xd6dce4, bodyRough: 0.42, bodyMetal: 0.08, restMus: 0xc7d0dc, joint: 0x7c8a9e, suit: 0x161b26 },
     bronze:    { body: 0xc99c58, bodyRough: 0.34, bodyMetal: 0.58, restMus: 0xb98b48, joint: 0x7a5b2b, suit: 0x111f1b },
     carbon:    { body: 0x2a3140, bodyRough: 0.46, bodyMetal: 0.36, restMus: 0x353e52, joint: 0x64748b, suit: 0x0f1219 }
   };
-  let curSkin = 'athlete';
+  let curSkin = 'anatomy';
   let A = null, cur = null, hl = true, hoverMuscle = null, focusMuscle = null;
   function paint() {
     dirty = true;
@@ -1677,7 +1855,16 @@ window.createMannequin3D = function({ MUS, EXM }) {
       } else if (focusMuscle === k) {
         m.color.setHex(0x22d3ee); m.emissive.setHex(0x0e7490); m.userData.r = 3;
       } else {
-        const r = hl && showLab && e ? (e.pri.includes(k) ? 2 : e.sec.includes(k) ? 1 : 0) : 0;
+        const r = hl && e ? (e.pri.includes(k) ? 2 : e.sec.includes(k) ? 1 : 0) : 0;
+        if (curSkin === 'anatomy') {
+          m.color.setHex(r === 2 ? 0xc90a08 : r === 1 ? 0x8c3230 : sk.restMus);
+          m.emissive.setHex(r === 2 ? 0x690100 : 0);
+          m.roughness = .7;
+          m.metalness = 0;
+          m.envMapIntensity = .32;
+          m.userData.r = r;
+          continue;
+        }
         const plain = jerseyZones.has(k) ? 0x11524f : k === 'glutes' ? 0x1d3640 : sk.restMus;
         const highlight = r === 2 ? 0xe84d2a : 0xdba948;
         m.color.setHex(k === 'glutes' ? 0x234452 : r ? highlight : plain);
@@ -1693,6 +1880,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
         m.userData.r = r;
       }
     }
+    if (curSkin === 'anatomy') surface.paint();
   }
 
   const cam = { th: 50, ph: 80, r: 4, gth: 50, gph: 80, gr: 4, zf: 1, tx: 0, ty: 0.9, tz: 0, gtx: 0, gty: 0.9, gtz: 0 };
@@ -1701,16 +1889,29 @@ window.createMannequin3D = function({ MUS, EXM }) {
     const pr = A.prop || 'none';
     const big = ['cable_crossover', 'leg_press', 'lat_pulldown', 'seated_row', 'barbell_rack', 'chest_press', 'pec_deck', 'leg_ext', 'leg_curl', 'pullupbar'].includes(pr);
     const horizontal = b.dz > b.dy;
-    const pad = pr === 'landmine' ? 1.055 : big || horizontal ? 1.30 : 1.13;
-    const height = b.dy * 0.52 + (horizontal ? 0.10 : 0);
+    const floorPose = curSkin === 'anatomy' && horizontal && pr === 'mat';
+    const pad = floorPose ? 1.06 : pr === 'landmine' ? 1.055 : big || horizontal ? 1.30 : 1.13;
+    const height = floorPose && cam.gph < 45 ? b.dz * .57 : b.dy * 0.52 + (horizontal ? 0.10 : 0);
     const half = Math.max(height, Math.max(b.dx, b.dz) * 0.55 / asp) * pad;
     cam.gr = clamp(half / Math.tan(15.0 * R) + (big ? 0.65 : 0.45), 2.2, 8.8);
-    cam.gtx = b.cx; cam.gty = b.cy; cam.gtz = b.cz;
-    if (snap) { cam.r = cam.gr * cam.zf; cam.tx = b.cx; cam.ty = b.cy; cam.tz = b.cz; }
+    if (A.id==='pullup') cam.gr=Math.max(asp<1 ? 6.56 : 5.79,3.44/asp);
+    if (pr === 'leg_press') {
+      // Allow the full sled stroke, including the outside collars, in portrait.
+      cam.gr = Math.max(cam.gph < 45 ? 5.26 : 4.33,4.74/asp);
+    } else if (pr === 'lat_pulldown' || pr === 'iliac_cable') {
+      cam.gr = Math.max(asp<1 ? 6.26 : 5.48,3.58/asp);
+    }
+    if (floorPose && cam.gph >= 45 && asp < 1.25) cam.gr *= .9;
+    cam.gtx = b.cx; cam.gty = floorPose ? b.cy - .072 : b.cy; cam.gtz = b.cz;
+    if (snap) { cam.r = cam.gr * cam.zf; cam.tx = b.cx; cam.ty = cam.gty; cam.tz = b.cz; }
   }
   function setView(v) {
     if (!A) return;
-    const d = A.view, m = { front: [0, 82], side: [90, 82], back: [180, 82], top: [d.th, 14] }[v] || [d.th, d.ph];
+    const d = A.view;
+    const studioAngles = { squat: [32, 81], pushup: [56, 84],
+      leg_press:[119,80], calf_press:[94,82], lat_pulldown:[141,83], iliac_lat_pulldown:[127,81] };
+    const preset = curSkin === 'anatomy' && studioAngles[cur];
+    const m = { front: [0, 82], side: [90, 82], back: [180, 82], top: [d.th, 14] }[v] || preset || [d.th, d.ph];
     cam.gth = m[0]; cam.gph = m[1]; cam.zf = 1;
   }
   function camStep(dt) {
@@ -1722,7 +1923,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
     camera.lookAt(cam.tx, cam.ty, cam.tz);
   }
 
-  let LB = [], showLab = true;
+  let LB = [], showLab = false;
   function buildLabels() {
     labs.textContent = ''; LB = [];
     const e = EXM[cur];
@@ -1744,7 +1945,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
     for (const o of LB) o.w = o.el.offsetWidth || 80;
   }
   function placeLabels() {
-    const on = showLab && hl && LB.length > 0 && stage.clientHeight >= 380;
+    const on = showLab && hl && LB.length > 0 && stage.clientHeight >= 320;
     labs.hidden = !on; lines.style.display = on ? '' : 'none';
     if (!on) return;
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -1756,6 +1957,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
     for (const o of LB) {
       let best = o.ms[0], bd = 1e9;
       for (const m of o.ms) {
+        // Hidden wardrobe meshes still supply the label anchor on this joint.
         m.getWorldPosition(tv2);
         const d = tv2.distanceTo(camera.position);
         if (d < bd) { bd = d; best = m; }
@@ -1826,7 +2028,17 @@ window.createMannequin3D = function({ MUS, EXM }) {
   let dirty = true;
   let clock = 0, loops = 0, playing = true, spd = 1, vis = true, suspended = false, last = 0, lastCue = null;
   function draw(dt) {
-    pose(A, sample(A, ((clock % 1) + 1) % 1), true);
+    const phase = clock % 1;
+    pose(A, sample(A, phase), true);
+    if (api.onProgress) api.onProgress(phase,A.dur);
+    if (curSkin === 'anatomy') surface.update();
+    const supporting = curSkin === 'anatomy' && A.flat?.lh === HF;
+    for (const {wr, closed, palm, overhand} of hands) {
+      overhand.visible=A.id==='pullup';
+      for (const part of closed) part.visible = !supporting && !overhand.visible;
+      palm.visible = !!supporting;
+      if (supporting) wr.getWorldQuaternion(palm.quaternion).invert();
+    }
     if (A._cue !== lastCue) { lastCue = A._cue; cueEl.textContent = lastCue; }
     const pk = 0.27 + 0.12 * Math.sin(clock * Math.PI * 2 - Math.PI / 2);
     for (const k in mm) {
@@ -1834,6 +2046,13 @@ window.createMannequin3D = function({ MUS, EXM }) {
       mm[k].emissiveIntensity = r === 3 ? 0.75 : r === 2 ? pk : r === 1 ? 0.28 : 0;
     }
     camStep(dt);
+    if (pullupBar.visible) {
+      // Cut away only the near upright when it would hide the arm in profile.
+      for (const {s,parts} of barSides) {
+        const occluded=A.id==='pullup' && s*Math.sin(cam.th*R)>.933;
+        for(const part of parts) part.visible=!occluded;
+      }
+    }
     ren.render(scene, camera);
     placeLabels();
   }
@@ -1870,7 +2089,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
   }
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; }).observe(stage);
-  theme();
+  styleScene();
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme); } catch (e) {}
   new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
@@ -1881,8 +2100,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
     ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(ndc, camera);
+    if (curSkin === 'anatomy') return surface.hit(raycaster);
     const hits = raycaster.intersectObjects(hitMeshes, false);
-    return hits.length ? hits[0].object.userData.muscleKey : null;
+    return hits.find(hit => hit.object.visible)?.object.userData.muscleKey || null;
   }
 
   const pts = new Map(); let pinch0 = 0, zf0 = 1, downPos = null, dragged = false;
@@ -1949,7 +2169,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
     e.preventDefault();
     cam.zf = clamp(cam.zf * Math.exp(e.deltaY * 0.01), 0.45, 2.2);
   }, { passive: false });
-  cv.addEventListener('dblclick', () => { setView('def'); api.onView && api.onView('def'); });
+  cv.addEventListener('dblclick', () => { api.view('def'); api.onView && api.onView('def'); });
 
   const aqua = kit(0x20d6af);
   const loopBand=cc(scene,aqua), bandEnd=new T.Vector3();
@@ -1993,7 +2213,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
     buildLabels();
     const b = A._b;
     const pr = A.prop || 'none';
-    matM.visible = pr === 'mat' || pr === 'incline_bench';
+    updateMat();
     matM.position.set(b.cx, 0, b.cz);
 
     studioWall.visible = pr === 'wall_front' || pr === 'wall_back';
@@ -2045,8 +2265,11 @@ window.createMannequin3D = function({ MUS, EXM }) {
 
     accessories(A);
     pullupBar.visible = pr === 'pullupbar' || pr === 'lowBar';
-    pullupBar.scale.y = pr==='lowBar'?(A.hand[1]+.05)/2.22:1;
-    if (pullupBar.visible) pullupBar.position.set(0, 0, pr==="lowBar"?A.hand[2]:.135);
+    pullupBar.scale.y = pr==='lowBar' ? (A.hand[1]+.05)/2.22 : id==='pullup' ? strictBar.y/2.22 : 1;
+    if (pullupBar.visible) {
+      pullupBar.position.set(0,0,pr==='lowBar' ? A.hand[2] : strictBar.z);
+      for(const {grip,s} of barGrips) grip.position.x=s*(id==='pullup' ? strictBar.halfGrip : .36);
+    }
 
     dipBars.visible = pr === 'dipbars' || pr==='lowDip';
     dipBars.scale.y = pr==='lowDip' ? .27 : 1;
@@ -2068,16 +2291,10 @@ window.createMannequin3D = function({ MUS, EXM }) {
       bRackGrp.visible = pr === 'bench_barbell' || pr === 'bench_decline';
     }
 
-    const solo = pr === 'iliac_cable';
-    soloGrip.visible = solo;
-    cBar.visible = !solo;
-    cableTower.visible = solo || pr === 'lat_pulldown' || pr === 'cable_pushdown' || pr === 'seated_row' || pr === 'cable';
+    stations.select(pr);
+    cableTower.visible = pr === 'cable_pushdown' || pr === 'seated_row' || pr === 'cable';
     if (cableTower.visible) {
-      cableTower.position.set(b.cx, 0, pr === 'seated_row' ? 0.38 : pr === 'lat_pulldown' ? 0 : 0.42);
-      if (solo) cableTower.position.set(0.241,0,0.32);
-      latSeatGrp.visible = solo || pr === 'lat_pulldown';
-      latSeatGrp.position.set(solo ? -0.241 : 0,0,solo ? -0.32 : 0);
-      lsKneePad.visible = lsKneePost.visible = !solo;
+      cableTower.position.set(b.cx, 0, pr === 'seated_row' ? .38 : .42);
       rowSeatGrp.visible = pr === 'seated_row';
       cLowPulley.visible = pr === 'seated_row';
       cBar.scale.set(0.016, pr === 'seated_row' ? 0.26 : pr === 'cable_pushdown' ? 0.44 : 0.84, 0.016);
@@ -2086,8 +2303,6 @@ window.createMannequin3D = function({ MUS, EXM }) {
     cableCrossover.visible = pr === 'cable_crossover';
     if (cableCrossover.visible) cableCrossover.position.set(b.cx, 0, b.cz);
 
-    legPressMachine.visible = pr === 'leg_press';
-    if (legPressMachine.visible) legPressMachine.position.set(0, 0, 0);
 
     seatedMachine.visible = pr === 'chest_press' || pr === 'pec_deck' || pr === 'leg_ext' || pr === 'leg_curl';
     if (seatedMachine.visible) {
@@ -2119,13 +2334,25 @@ window.createMannequin3D = function({ MUS, EXM }) {
     }
   };
   api.play = b => { playing = b; };
+  api.seek = fraction => {
+    if (!A || !Number.isFinite(fraction)) return;
+    clock = Math.floor(clock) + clamp(fraction,0,1-1e-7);
+    loops = Math.floor(clock * (A.alternating ? 2 : 1));
+    dirty = true;
+  };
   api.isPlaying = () => playing;
   api.suspend = b => { suspended = b; dirty = true; };
   api.speed = v => { spd = v; };
-  api.view = v => { if (A) setView(v); };
+  api.view = v => { if (A) { setView(v); frameCam(false); } };
   api.zoom = f => { cam.zf = clamp(cam.zf * f, 0.45, 2.2); };
   api.labels = b => { showLab = b; paint(); };
-  api.setSkin = name => { if (SKINS[name]) { curSkin = name; paint(); } };
+  api.setSkin = name => {
+    if (!Object.hasOwn(SKINS, name)) return;
+    curSkin = name;
+    styleScene();
+    if (A) frameCam(false);
+    paint();
+  };
   api.getSkin = () => curSkin;
   // Project the same calibrated skeleton into the camera demo. No rendered frame is read back.
   api.motion = (id, front) => {

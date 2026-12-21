@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=studio2">
 </head>
 <body>
 
@@ -266,6 +266,7 @@
             <svg class="lines" id="lines" aria-hidden="true"></svg>
             <div class="labs" id="labs" aria-hidden="true"></div>
             <div class="m-tip" id="mTooltip" hidden></div>
+            <div class="muscle-key"><span>Cơ chính</span><span>Cơ phụ</span></div>
             <p class="load" id="load">Đang khởi tạo mô hình AI 3D…</p>
             <div class="vw" id="vw" role="group" aria-label="Góc nhìn 3D">
               <button class="sb" data-v="def" aria-pressed="true">Góc chuẩn</button>
@@ -285,10 +286,15 @@
                 <button class="sb" data-s="1" aria-pressed="true">1×</button>
                 <button class="sb" data-s="1.5" aria-pressed="false">1,5×</button>
               </div>
-              <button class="sb" id="lab" aria-pressed="true">Nhãn cơ</button>
-              <button class="sb" id="skinBtn" title="Đổi phong cách nhân vật 3D">VĐV</button>
+              <button class="sb" id="lab" aria-pressed="false">Nhãn cơ</button>
+              <button class="sb" id="skinBtn" title="Đổi phong cách nhân vật 3D">Giải phẫu</button>
               <span class="hint">Kéo xoay 360° · Bấm vào cơ để lọc bài</span>
             </div>
+          </div>
+          <div class="motion-seek" id="motionSeek" hidden>
+            <label for="motionPhase">Tua động tác</label>
+            <input id="motionPhase" type="range" min="0" max="1000" value="0" step="1">
+            <span id="motionTime"></span>
           </div>
           <p class="cue" id="cue"></p>
         </div>
@@ -728,6 +734,7 @@
     </div>
     <div>
       <p class="bn">DK Fitness</p>
+      <p>Tên tìm kiếm bổ sung được chọn lọc từ <a href="https://movekit.com" rel="noopener" target="_blank">MoveKit</a> theo <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>.</p>
       <p>Nền tảng chuẩn hóa form tập Calisthenics &amp; Gym dành cho mọi người — kết hợp mô hình AI 3D tương tác, bản đồ cơ thông minh và Camera AI nhận diện tư thế 100% cục bộ.</p>
       <p>Thông tin và chấm điểm AI mang tính hỗ trợ tập luyện, không thay thế bác sĩ hay chuyên gia y tế.</p>
     </div>
@@ -870,10 +877,13 @@
 
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/js/data.js?v=20261220-cali2"></script>
-<script src="assets/js/exercise-library.js?v=20261220-cali2"></script>
-<script src="assets/js/mannequin3d-pro.js?v=20261220-cali2"></script>
+<script src="assets/js/exercise-aliases.js?v=studio2"></script>
+<script src="assets/js/exercise-library.js?v=studio2"></script>
+<script src="assets/js/dk-stations.js?v=studio2"></script>
+<script src="assets/js/dk-anatomy.js?v=studio2"></script>
+<script src="assets/js/mannequin3d-pro.js?v=pullup3"></script>
 <script src="assets/js/ai-coach.js?v=20261220-cali2"></script>
-<script src="assets/js/app.js?v=20261220-cali2"></script>
+<script src="assets/js/app.js?v=studio2"></script>
 <script src="assets/js/chatbot.js?v=20261220-cali2"></script>
 </body>
 </html>

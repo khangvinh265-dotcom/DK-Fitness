@@ -81,7 +81,7 @@
   Object.assign(EX.find(e => e.id === 'lateral_raise'), { en:'Dumbbell Lateral Raise' });
   const norm = value => String(value ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
   const searchIndex = new Map(EX.map(e => {
-    const names = [e.name,e.en,...(e.aliases || [])].map(norm);
+    const names = [e.name,e.en,...(e.aliases || []),...(window.DK_SEARCH_NAMES?.[e.id] || [])].map(norm);
     const primaryGroups = primary(e);
     const tags = primaryGroups.flatMap(k => [label(k),regions[k]?.[1],...Object.keys(groups).filter(parent => groups[parent].includes(k)).map(parent => MUS[parent])]);
     return [e.id,{ names, fields:[...names,...[e.id,e.cat,e.equip,e.mode,...tags].map(norm)] }];

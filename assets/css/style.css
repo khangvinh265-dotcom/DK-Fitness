@@ -1046,6 +1046,23 @@ footer h2, footer .bn { color: #F1F2EE; }
 .drawer-hd button { min-height: 36px; padding: 0 14px; font-size: 13px; }
 #panel3d #stageHome { position: static; }
 #stageHome > #cue { position:static; margin:0; padding:12px 16px; max-width:none; min-height:4.4em; background:#0e3029; color:#fff; font:600 15px/1.45 var(--body, sans-serif); }
+#stageHome .motion-seek:not([hidden]) {
+  display:flex; align-items:center; gap:14px; padding:5px 16px;
+  background:#f3f3ef; color:#20423b; border-top:1px solid #d5dad7;
+  font:600 13px/1.4 var(--body,sans-serif); font-variant-numeric:tabular-nums;
+}
+#motionPhase { flex:1; min-width:0; margin:0; padding:0; height:32px; accent-color:#126455; cursor:ew-resize; }
+#motionTime { min-width:10ch; text-align:right; }
+#stageHome { scroll-margin:64px 0 78px; }
+body:has(#panel3d:not([hidden])) #kkpChatFab {
+  width:42px; min-height:42px; padding:10px; overflow:hidden; font-size:0; gap:0;
+}
+body:has(#panel3d:not([hidden])) #kkpChatFab svg { flex:none; }
+@media (max-width:520px) {
+  #stageHome .motion-seek:not([hidden]) { padding:4px 30px 4px 9px; font-size:11px; gap:8px; }
+  #stageHome > #cue { padding-right:35px; font-size:13px; }
+  body:has(#panel3d:not([hidden])) #kkpChatFab { right:5px; }
+}
 #panel3d .stage { height: clamp(420px, 62vh, 660px); }
 #panelCam .cam-wrap { padding: clamp(16px, 2.2vw, 24px); }
 .m-pill.beg { background: var(--okbg); color: var(--ok); }
@@ -1478,3 +1495,34 @@ nav.mob-tabbar { top:auto; }
     #panel3d .ct { display:grid; grid-template-columns: auto auto auto auto; }
     #panel3d #stage .ct .sb { font-size: 10px; padding-inline: 3px; }
   }
+
+/* Studio giải phẫu */
+#stage[data-skin="anatomy"] { background:#f3f3ef; color:#263633; }
+#stage[data-skin="anatomy"] .sb, #stage[data-skin="anatomy"] .sg {
+  color:#213531; background:#ffffffed; border:1px solid #d0d9d6; border-radius:9px;
+  font-weight:600; letter-spacing:0; text-transform:none;
+}
+#stage[data-skin="anatomy"] .sg .sb { border:0; background:transparent; border-radius:6px; }
+#stage[data-skin="anatomy"] .sb:is(:hover,[aria-pressed=true]),
+#stage[data-skin="anatomy"] .sg .sb[aria-pressed=true] { background:#153e36; color:white; border-color:#153e36; }
+#stage[data-skin="anatomy"] .hint { color:#40534e; background:transparent; }
+#stage[data-skin="anatomy"] .ml.p { background:#b72630; }
+#stage[data-skin="anatomy"] .ml.s { background:#efb7ae; color:#4b1f1f; }
+#stage[data-skin="anatomy"] .lines .s { stroke:#b66a63; }
+#stage[data-skin="anatomy"] .cue { color:white; }
+.muscle-key { display:none; }
+#panel3d #stage[data-skin="anatomy"] .muscle-key {
+  position:absolute; top:66px; left:17px; display:flex; gap:14px;
+  font:600 12px/1.4 var(--body,sans-serif); pointer-events:none;
+}
+.muscle-key span::before {
+  content:""; display:inline-block; width:9px; height:9px; border-radius:50%;
+  background:#dc2830; margin-right:6px;
+}
+.muscle-key span + span::before { background:#c57e78; }
+@media (max-width:760px) {
+  #panel3d #stage[data-skin="anatomy"] .muscle-key { top:52px; left:10px; font-size:11px; gap:10px; }
+}
+@media (max-width:350px) {
+  #panel3d #stage[data-skin="anatomy"] .muscle-key { display:none; }
+}
