@@ -189,7 +189,7 @@
     }
     if (/(ban la ai|ban lam duoc gi|co chuc nang gi|huong dan dung|giup gi duoc)/.test(q)) {
       return {
-        text: `Mình là **Trợ lý PT AI của KKP Fitness**. Mình có thể giúp bạn:\n• **Hướng dẫn ${librarySize} bài tập** (mở 3D hoặc Camera AI ở bài được hỗ trợ).\n• **Tính nhanh BMI, calo, đạm** (chỉ cần nhắn *"cao 170 nặng 65"*).\n• **Tư vấn lịch tập, khởi động, phục hồi, đau cơ/khớp**.\n• **Làm tác vụ nhanh:** *"đổi nền tối/sáng"*, *"mở bấm giờ"*, *"đổi tượng đồng"*, *"tập buổi hôm nay"*.\n• Bạn còn có thể vào tab **Dạy Bot** để nạp thêm giáo án riêng!`,
+        text: `Mình là **Trợ lý PT AI của DK Fitness**. Mình có thể giúp bạn:\n• **Hướng dẫn ${librarySize} bài tập** (mở 3D hoặc Camera AI ở bài được hỗ trợ).\n• **Tính nhanh BMI, calo, đạm** (chỉ cần nhắn *"cao 170 nặng 65"*).\n• **Tư vấn lịch tập, khởi động, phục hồi, đau cơ/khớp**.\n• **Làm tác vụ nhanh:** *"đổi nền tối/sáng"*, *"mở bấm giờ"*, *"đổi tượng đồng"*, *"tập buổi hôm nay"*.\n• Bạn còn có thể vào tab **Dạy Bot** để nạp thêm giáo án riêng!`,
         actions: [{ label: 'Lọc bài Người mới', type: 'filterBeg' }]
       };
     }
@@ -420,7 +420,7 @@
 
   /* Render markdown nhẹ (**bold**, *italic*, `code`, xuống dòng) */
   function fmtMd(s) {
-    return esc(s)
+    return esc(s).replace(/❌\s*/g, '').replace(/→\s*✅\s*/g, '<br>Sửa: ').replace(/✅\s*/g, '').replace(/⚠️?\s*/g, '')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/\*(.+?)\*/g, '<em>$1</em>')
       .replace(/`(.+?)`/g, '<code>$1</code>')

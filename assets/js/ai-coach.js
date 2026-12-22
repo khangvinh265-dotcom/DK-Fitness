@@ -151,8 +151,8 @@ window.createAICoach = function({ EX, EXM, S, save, E, toast }) {
         if (AI.facing === 'user') { ctx.translate(400, 0); ctx.scale(-1, 1); }
         ctx.drawImage(vid, 0, 0, 400, tmp.height); ctx.drawImage(cv, 0, 0, 400, tmp.height); ctx.setTransform(1, 0, 0, 1, 0, 0);
       } else { ctx.drawImage(cv, 0, 0, 400, tmp.height); }
-      ctx.fillStyle = 'rgba(220,38,38,0.88)'; ctx.fillRect(10, 10, Math.min(380, label.length * 9 + 28), 30);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px "Be Vietnam Pro", sans-serif'; ctx.fillText('! ' + label, 20, 30);
+      ctx.fillStyle = 'rgba(200,16,46,0.92)'; ctx.fillRect(10, 10, Math.min(380, label.length * 9 + 28), 30);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px "DK Noi Dung", sans-serif'; ctx.fillText('! ' + label, 20, 30);
       s.snaps.push({ label, dataUrl: tmp.toDataURL('image/jpeg', 0.78) });
     } catch (e) {}
   }
@@ -562,13 +562,13 @@ window.createAICoach = function({ EX, EXM, S, save, E, toast }) {
     const isFront = getPat(AI.exId).front;
     const padX = isFloor ? w * 0.08 : w * 0.24, padY = isFloor ? h * 0.26 : h * 0.07;
     const bw = w - padX * 2, bh = h - padY * 2;
-    ctx.strokeStyle = 'rgba(232, 211, 160, 0.72)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
     ctx.lineWidth = 2.5;
     ctx.setLineDash([10, 7]);
     ctx.strokeRect(padX, padY, bw, bh);
     ctx.setLineDash([]);
     // Gợi ý dáng đứng mờ bên trong khung
-    ctx.strokeStyle = 'rgba(232, 211, 160, 0.34)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     if (isFloor) {
@@ -598,14 +598,14 @@ window.createAICoach = function({ EX, EXM, S, save, E, toast }) {
   function drawSkeleton(ctx, w, h, lm, res) {
     ctx.clearRect(0, 0, w, h);
     if (AI.demo) {
-      const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#143931'); g.addColorStop(1, '#071714');
+      const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#161616'); g.addColorStop(1, '#000000');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(96,165,250,.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, h * 0.85); ctx.lineTo(w, h * 0.85); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, h * 0.85); ctx.lineTo(w, h * 0.85); ctx.stroke();
     }
     if (AI.demo && lm[0]) {
       const head = lm[0], shoulder = lm[11];
       const radius = 0.42 * Math.hypot((head.x-shoulder.x)*w,(head.y-shoulder.y)*h);
-      ctx.strokeStyle = res.active ? '#c9ded7' : '#efbe7d';
+      ctx.strokeStyle = res.active ? '#FFFFFF' : '#8A8A8A';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(head.x*w,head.y*h,Math.min(h*0.056, radius),0,2*Math.PI);
@@ -619,13 +619,13 @@ window.createAICoach = function({ EX, EXM, S, save, E, toast }) {
       const isTorso = (a === 11 && b === 23) || (a === 12 && b === 24);
       const isArm = (a === 11 && b === 13) || (a === 12 && b === 14) || (a === 13 && b === 15) || (a === 14 && b === 16);
       const isLeg = (a === 23 && b === 25) || (a === 25 && b === 27) || (a === 24 && b === 26) || (a === 26 && b === 28);
-      ctx.strokeStyle = (isTorso && badTorso) || (isArm && badArm) || (isLeg && badLeg) ? '#ff4a2a' : res.good ? '#22c55e' : '#ffb21a';
+      ctx.strokeStyle = (isTorso && badTorso) || (isArm && badArm) || (isLeg && badLeg) ? '#E3203A' : res.good ? '#FFFFFF' : '#9A9A9A';
       ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(p1.x * w, p1.y * h); ctx.lineTo(p2.x * w, p2.y * h); ctx.stroke();
     }
     for (const idx of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
       const p = lm[idx]; if (!p || (p.visibility ?? 1) < 0.35) continue;
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = res.good ? '#22c55e' : '#ff4a2a'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = res.good ? '#000000' : '#E3203A'; ctx.lineWidth = 2.5; ctx.stroke();
     }
   }
 

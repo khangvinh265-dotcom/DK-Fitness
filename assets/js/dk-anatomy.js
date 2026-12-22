@@ -5,7 +5,7 @@ window.createDKAnatomy = function (T, joints, muscleMaterials, fibres, coarse) {
   const surfaceMat = new T.MeshStandardMaterial({
     vertexColors:true, map:fibres, roughness:.68, metalness:0, envMapIntensity:.28
   });
-  const neutral = new T.Color(0x525961);
+  const neutral = new T.Color(0x585858);
   const clamp = a => Math.max(0,Math.min(1,a));
   const smooth = a => { a=clamp(a); return a*a*(3-2*a); };
   const peak = (v,w) => Math.exp(-(v*v)/(w*w));

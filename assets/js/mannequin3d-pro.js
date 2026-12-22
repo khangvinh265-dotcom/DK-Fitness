@@ -38,7 +38,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
       const pmrem = new T.PMREMGenerator(ren);
       pmrem.compileEquirectangularShader();
       const envScene = new T.Scene();
-      envScene.background = new T.Color(0x0d1f1b);
+      envScene.background = new T.Color(0x0b0b0b);
 
       const addPanel = (color, pos, scale, rot = [0, 0, 0]) => {
         const m = new T.Mesh(
@@ -50,15 +50,15 @@ window.createMannequin3D = function({ MUS, EXM }) {
         envScene.add(m);
       };
       // Softbox chính (ấm, nổi khối cơ)
-      addPanel(0xfff6e5, [4, 5, 5], [6, 5], [-0.5, 0.6, 0]);
+      addPanel(0xffffff, [4, 5, 5], [6, 5], [-0.5, 0.6, 0]);
       // Softbox đỉnh đầu
-      addPanel(0xeef6ff, [0, 7, 1], [6, 6], [Math.PI / 2, 0, 0]);
+      addPanel(0xffffff, [0, 7, 1], [6, 6], [Math.PI / 2, 0, 0]);
       // Rim light trái (vàng champagne nhẹ)
-      addPanel(0xe8d3a0, [-6, 3, -3], [4, 6], [0, 1.1, 0]);
+      addPanel(0xffffff, [-6, 3, -3], [4, 6], [0, 1.1, 0]);
       // Rim light phải (xanh ngọc malachite nhẹ)
-      addPanel(0x5eead4, [6, 2.5, -4], [4, 5], [0, -1.0, 0]);
+      addPanel(0xffffff, [6, 2.5, -4], [4, 5], [0, -1.0, 0]);
       // Bounce từ sàn
-      addPanel(0x163830, [0, -4, 0], [10, 10], [-Math.PI / 2, 0, 0]);
+      addPanel(0x141414, [0, -4, 0], [10, 10], [-Math.PI / 2, 0, 0]);
 
       scene.environment = pmrem.fromScene(envScene, 0.04).texture;
       pmrem.dispose();
@@ -66,10 +66,10 @@ window.createMannequin3D = function({ MUS, EXM }) {
   })();
 
   /* ==================== ÁNH SÁNG STUDIO 4 ĐIỂM ==================== */
-  const sky = new T.HemisphereLight(0xf6f9ff, 0x102822, 0.38);
+  const sky = new T.HemisphereLight(0xf6f9ff, 0x141414, 0.38);
   scene.add(sky);
 
-  const key = new T.DirectionalLight(0xfff7eb, 1.35);
+  const key = new T.DirectionalLight(0xffffff, 1.35);
   key.castShadow = true;
   const shadowSize = coarse ? 1024 : 2048;
   key.shadow.mapSize.set(shadowSize, shadowSize);
@@ -78,15 +78,15 @@ window.createMannequin3D = function({ MUS, EXM }) {
   key.shadow.bias = -0.0003; key.shadow.normalBias = 0.018;
   scene.add(key, key.target);
 
-  const fill = new T.DirectionalLight(0xdbeafe, 0.26);
+  const fill = new T.DirectionalLight(0xffffff, 0.26);
   fill.position.set(-3.2, 1.8, 2.8);
   scene.add(fill);
 
-  const rimL = new T.DirectionalLight(0xe8d3a0, 0.85);
+  const rimL = new T.DirectionalLight(0xffffff, 0.85);
   rimL.position.set(-3.4, 3.0, -3.4);
   scene.add(rimL);
 
-  const rimR = new T.DirectionalLight(0x9fd4ef, 0.46);
+  const rimR = new T.DirectionalLight(0xffffff, 0.46);
   rimR.position.set(3.4, 2.2, -2.8);
   scene.add(rimR);
 
@@ -99,20 +99,20 @@ window.createMannequin3D = function({ MUS, EXM }) {
   floor.receiveShadow = true;
   floorGrp.add(floor);
 
-  const ring1 = new T.Mesh(new T.RingGeometry(1.12, 1.14, 128), new T.MeshBasicMaterial({ color: 0xe8d3a0, transparent: true, opacity: 0.34 }));
+  const ring1 = new T.Mesh(new T.RingGeometry(1.12, 1.14, 128), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.34 }));
   ring1.rotation.x = -Math.PI / 2; ring1.position.y = 0.004;
   floorGrp.add(ring1);
 
-  const ring2 = new T.Mesh(new T.RingGeometry(1.62, 1.635, 128), new T.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.18 }));
+  const ring2 = new T.Mesh(new T.RingGeometry(1.62, 1.635, 128), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }));
   ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.004;
   floorGrp.add(ring2);
 
-  const grid = new T.GridHelper(4.8, 16, 0x8fb3a1, 0x2c5c50);
+  const grid = new T.GridHelper(4.8, 16, 0x8a8a8a, 0x3a3a3a);
   grid.position.y = 0.003;
   grid.material.transparent = true;
   grid.material.opacity = 0.14;
   floorGrp.add(grid);
-  const shadowFloor = new T.ShadowMaterial({ color: 0x293338, opacity: 0.14 });
+  const shadowFloor = new T.ShadowMaterial({ color: 0x2a2a2a, opacity: 0.14 });
 
   /* ==================== VẬT LIỆU PBR CAO CẤP ==================== */
   const SPH = new T.SphereGeometry(1, 32, 24);
@@ -125,29 +125,29 @@ window.createMannequin3D = function({ MUS, EXM }) {
     clearcoat: 0.07, clearcoatRoughness: 0.65, envMapIntensity: 0.48
   });
   const jointMat = new T.MeshPhysicalMaterial({
-    color: 0x7c8a9e, roughness: 0.34, metalness: 0.42,
+    color: 0x8a8a8a, roughness: 0.34, metalness: 0.42,
     clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 1.1
   });
   const suitMat = new T.MeshStandardMaterial({
-    color: 0x161b26, roughness: 0.62, metalness: 0.12, envMapIntensity: 0.8
+    color: 0x161616, roughness: 0.62, metalness: 0.12, envMapIntensity: 0.8
   });
   const trimGoldMat = new T.MeshStandardMaterial({
-    color: 0xc8a45d, roughness: 0.28, metalness: 0.78, envMapIntensity: 1.3
+    color: 0xc4c4c4, roughness: 0.28, metalness: 0.78, envMapIntensity: 1.3
   });
   const chromeMat = new T.MeshStandardMaterial({
     color: 0xe6edf5, roughness: 0.14, metalness: 0.94, envMapIntensity: 1.45
   });
   const knurlMat = new T.MeshStandardMaterial({
-    color: 0x94a3b8, roughness: 0.48, metalness: 0.82, envMapIntensity: 1.0
+    color: 0x9c9c9c, roughness: 0.48, metalness: 0.82, envMapIntensity: 1.0
   });
   const plateMat = new T.MeshStandardMaterial({
-    color: 0x151821, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.9
+    color: 0x141414, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.9
   });
   const plateRingMat = new T.MeshStandardMaterial({
-    color: 0xd9603b, roughness: 0.35, metalness: 0.3, envMapIntensity: 0.9
+    color: 0xc8102e, roughness: 0.35, metalness: 0.3, envMapIntensity: 0.9
   });
   const padMat = new T.MeshStandardMaterial({
-    color: 0x1c2333, roughness: 0.76, metalness: 0.08, envMapIntensity: 0.6
+    color: 0x1c1c1c, roughness: 0.76, metalness: 0.08, envMapIntensity: 0.6
   });
 
   const mm = {};
@@ -338,9 +338,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
   const kit = (color) => new T.MeshStandardMaterial({
     color, metalness:0, roughness:0.82, envMapIntensity:0.32
   });
-  const shortsMat = kit(0x101927), jerseyMat = kit(0x11524f);
-  const edgeMat = kit(0xf1d9a0), sockMat = kit(0xe6e9e4), hairMat = kit(0x211a19);
-  const panelMat = kit(0x1d3640);
+  const shortsMat = kit(0x111111), jerseyMat = kit(0x1a1a1a);
+  const edgeMat = kit(0xc8102e), sockMat = kit(0xe6e9e4), hairMat = kit(0x211a19);
+  const panelMat = kit(0x222222);
   const band = (parent, material, y, height, width, depth) =>
     add(parent, CYL, material, 0,y,0,width,height,depth);
 
@@ -622,13 +622,13 @@ window.createMannequin3D = function({ MUS, EXM }) {
   }
 
   /* ==================== ĐẠO CỤ & MÁY TẬP 3D STUDIO (NÉT CĂNG PBR) ==================== */
-  const steelDarkMat = new T.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.34, metalness: 0.80, envMapIntensity: 1.25 });
-  const steelMidMat = new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.28, metalness: 0.86, envMapIntensity: 1.35 });
-  const leatherMat = new T.MeshPhysicalMaterial({ color: 0x151b26, roughness: 0.54, metalness: 0.08, clearcoat: 0.22, clearcoatRoughness: 0.44, envMapIntensity: 0.85 });
-  const rubberMat = new T.MeshStandardMaterial({ color: 0x0e1218, roughness: 0.88, metalness: 0.06, envMapIntensity: 0.45 });
+  const steelDarkMat = new T.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.34, metalness: 0.80, envMapIntensity: 1.25 });
+  const steelMidMat = new T.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.28, metalness: 0.86, envMapIntensity: 1.35 });
+  const leatherMat = new T.MeshPhysicalMaterial({ color: 0x181818, roughness: 0.54, metalness: 0.08, clearcoat: 0.22, clearcoatRoughness: 0.44, envMapIntensity: 0.85 });
+  const rubberMat = new T.MeshStandardMaterial({ color: 0x101010, roughness: 0.88, metalness: 0.06, envMapIntensity: 0.45 });
   const cableWireMat = new T.MeshStandardMaterial({ color: 0xdbe4f0, roughness: 0.20, metalness: 0.94, envMapIntensity: 1.4 });
-  const wallMat = new T.MeshStandardMaterial({ color: 0x162b25, roughness: 0.72, metalness: 0.08, envMapIntensity: 0.65 });
-  const wallSlatMat = new T.MeshStandardMaterial({ color: 0x244239, roughness: 0.60, metalness: 0.14, envMapIntensity: 0.8 });
+  const wallMat = new T.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.72, metalness: 0.08, envMapIntensity: 0.65 });
+  const wallSlatMat = new T.MeshStandardMaterial({ color: 0x2e2e2e, roughness: 0.60, metalness: 0.14, envMapIntensity: 0.8 });
 
   const cp = (par, m) => { const o = new T.Mesh(BOX, m); o.castShadow = true; o.receiveShadow = true; par.add(o); return o; };
   const cc = (par, m, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(CYL, m); o.rotation.set(rx, ry, rz); o.castShadow = true; o.receiveShadow = true; par.add(o); return o; };
@@ -667,9 +667,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
 
   // 1. Thảm tập Studio có viền vàng đồng & rãnh chống trượt
   const matM = new T.Group(); scene.add(matM);
-  const matBase = cp(matM, new T.MeshStandardMaterial({ color: 0x132822, roughness: 0.88, metalness: 0.06 }));
+  const matBase = cp(matM, new T.MeshStandardMaterial({ color: 0x181818, roughness: 0.88, metalness: 0.06 }));
   matBase.scale.set(0.76, 0.012, 2.02); matBase.position.y = 0.006;
-  const matInner = cp(matM, new T.MeshStandardMaterial({ color: 0x19352d, roughness: 0.84, metalness: 0.08 }));
+  const matInner = cp(matM, new T.MeshStandardMaterial({ color: 0x222222, roughness: 0.84, metalness: 0.08 }));
   matInner.scale.set(0.70, 0.014, 1.94); matInner.position.y = 0.0065;
   for (const s of [-1, 1]) {
     const trimZ = cp(matM, trimGoldMat); trimZ.scale.set(0.70, 0.015, 0.008); trimZ.position.set(0, 0.0068, s * 0.965);
@@ -1270,11 +1270,12 @@ window.createMannequin3D = function({ MUS, EXM }) {
   function contacts(A, P) {
     const id = A.id, depth = P.depth;
     if (id==='pullup') {
-      // First the elbows open outwards, then they travel down towards the ribs.
-      const tuck=pullEase((depth-.42)/.56);
+      // Keep the elbow plane close to the torso as the arms lengthen.
+      // Follow the same path in both directions so the turn is continuous.
+      const tuck=pullEase((depth-.32)/.68);
       for (const [side,sign] of SIDES) {
         target.set(sign*strictBar.halfGrip,strictBar.y-strictBar.palm,strictBar.z);
-        ik(LIMB[side+'a'],target,1,1.06-.96*tuck,-.32-1.37*tuck,-.42+.31*tuck);
+        ik(LIMB[side+'a'],target,1,.48-.38*tuck,-1-.69*tuck,.60-.71*tuck);
       }
       return;
     }
@@ -1811,18 +1812,18 @@ window.createMannequin3D = function({ MUS, EXM }) {
     for (const mesh of apparel) mesh.visible = !studio;
     for (const mesh of anatomy) mesh.visible = studio;
     surface.show(studio);
-    sockMat.color.setHex(studio ? 0x454c53 : 0xe6e9e4);
+    sockMat.color.setHex(studio ? 0x4a4a4a : 0xe6e9e4);
     floor.material = studio ? shadowFloor : floorM;
     grid.visible = ring1.visible = ring2.visible = !studio;
     updateMat();
-    sky.groundColor.setHex(studio ? 0xe5e6e8 : 0x102822);
+    sky.groundColor.setHex(studio ? 0xe5e6e8 : 0x141414);
     sky.intensity = studio ? .53 : .38;
     key.intensity = studio ? 1.07 : 1.35;
     key.shadow.radius = studio ? 6 : 1;
     ren.shadowMap.type = studio ? T.PCFShadowMap : T.PCFSoftShadowMap;
-    key.color.setHex(studio ? 0xffffff : 0xfff7eb);
-    rimL.color.setHex(studio ? 0xf6faff : 0xe8d3a0);
-    rimR.color.setHex(studio ? 0xffffff : 0x9fd4ef);
+    key.color.setHex(studio ? 0xffffff : 0xffffff);
+    rimL.color.setHex(studio ? 0xf6faff : 0xffffff);
+    rimR.color.setHex(studio ? 0xffffff : 0xffffff);
     ren.toneMappingExposure = studio ? .54 : .63;
     theme();
   }
@@ -1831,9 +1832,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
   }
   const jerseyZones = new Set(['abs','obliques','chest','lowback','back']);
   const SKINS = {
-    anatomy: { body:0x454c53,bodyRough:.72,bodyMetal:0,restMus:0x343c43,joint:0x42484f,suit:0x454c53 },
-    athlete: { body:0xbb7957,bodyRough:0.68,bodyMetal:0,restMus:0xbb7957,joint:0x995940,suit:0x131b27 },
-    porcelain: { body: 0xd6dce4, bodyRough: 0.42, bodyMetal: 0.08, restMus: 0xc7d0dc, joint: 0x7c8a9e, suit: 0x161b26 },
+    anatomy: { body:0x4a4a4a,bodyRough:.72,bodyMetal:0,restMus:0x3c3c3c,joint:0x474747,suit:0x4a4a4a },
+    athlete: { body:0xbb7957,bodyRough:0.68,bodyMetal:0,restMus:0xbb7957,joint:0x995940,suit:0x141414 },
+    porcelain: { body: 0xd6dce4, bodyRough: 0.42, bodyMetal: 0.08, restMus: 0xc7d0dc, joint: 0x8a8a8a, suit: 0x161616 },
     bronze:    { body: 0xc99c58, bodyRough: 0.34, bodyMetal: 0.58, restMus: 0xb98b48, joint: 0x7a5b2b, suit: 0x111f1b },
     carbon:    { body: 0x2a3140, bodyRough: 0.46, bodyMetal: 0.36, restMus: 0x353e52, joint: 0x64748b, suit: 0x0f1219 }
   };
@@ -1851,9 +1852,9 @@ window.createMannequin3D = function({ MUS, EXM }) {
     for (const k in mm) {
       const m = mm[k];
       if (hoverMuscle === k) {
-        m.color.setHex(0x38bdf8); m.emissive.setHex(0x0369a1); m.userData.r = 3;
+        m.color.setHex(0xffffff); m.emissive.setHex(0x555555); m.userData.r = 3;
       } else if (focusMuscle === k) {
-        m.color.setHex(0x22d3ee); m.emissive.setHex(0x0e7490); m.userData.r = 3;
+        m.color.setHex(0xffffff); m.emissive.setHex(0x666666); m.userData.r = 3;
       } else {
         const r = hl && e ? (e.pri.includes(k) ? 2 : e.sec.includes(k) ? 1 : 0) : 0;
         if (curSkin === 'anatomy') {
@@ -1865,10 +1866,10 @@ window.createMannequin3D = function({ MUS, EXM }) {
           m.userData.r = r;
           continue;
         }
-        const plain = jerseyZones.has(k) ? 0x11524f : k === 'glutes' ? 0x1d3640 : sk.restMus;
-        const highlight = r === 2 ? 0xe84d2a : 0xdba948;
-        m.color.setHex(k === 'glutes' ? 0x234452 : r ? highlight : plain);
-        m.emissive.setHex(r === 2 ? 0xb82008 : r === 1 ? 0x6b4506 : 0);
+        const plain = jerseyZones.has(k) ? 0x1a1a1a : k === 'glutes' ? 0x222222 : sk.restMus;
+        const highlight = r === 2 ? 0xe84d2a : 0xd98a94;
+        m.color.setHex(k === 'glutes' ? 0x2a2a2a : r ? highlight : plain);
+        m.emissive.setHex(r === 2 ? 0xb82008 : r === 1 ? 0x3a0a10 : 0);
         m.roughness = r ? 0.36 : sk.bodyRough;
         m.metalness = r ? 0.14 : sk.bodyMetal;
         if (!r && jerseyZones.has(k)) {
@@ -2171,7 +2172,7 @@ window.createMannequin3D = function({ MUS, EXM }) {
   }, { passive: false });
   cv.addEventListener('dblclick', () => { api.view('def'); api.onView && api.onView('def'); });
 
-  const aqua = kit(0x20d6af);
+  const aqua = kit(0xc8102e);
   const loopBand=cc(scene,aqua), bandEnd=new T.Vector3();
   const bands = [cc(scene,aqua),cc(scene,aqua)], discs = [cc(scene,aqua),cc(scene,aqua)];
   const platform = cp(scene,steelMidMat), tread = cp(scene,aqua);

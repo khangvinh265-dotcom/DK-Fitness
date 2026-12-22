@@ -88,6 +88,11 @@ test('strict pull-up keeps a fixed grip through shoulder set, lift, hold and ret
       const grip=world(side+'Wr',0,-.054,0);
       near(grip.x,sign*.255);near(grip.y,bar.y);near(grip.z,bar.z);
       const elbow=world(side+'El'),shoulder=world(side+'Sh');
+      // Limit lateral drift on descent without pushing the elbows far forward.
+      assert.ok(sign*(elbow.x-grip.x)<.085);
+      assert.ok(Math.abs(elbow.z-grip.z)<.10);
+      near(shoulder.distanceTo(elbow),.29);
+      near(elbow.distanceTo(world(side+'Wr')),.25);
       if(i===0) assert.ok(shoulder.distanceTo(world(side+'Wr'))>.539);
       if(i>=40 && i<=60){
         assert.ok(shoulder.y-elbow.y>.18);

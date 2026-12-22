@@ -209,7 +209,7 @@
     $('#iMus').innerHTML = Library.primary(e).map(k => `<button type="button" class="mc p" data-mk="${k}">${Library.label(k)}<small>chính</small></button>`).join('') + Library.secondary(e).map(k => `<span class="mc">${Library.label(k)}<small>phụ</small></span>`).join('');
     $('#iChecks').innerHTML = [['Đầu & Cổ', e.checks.head], ['Vai & Lưng', e.checks.torso], ['Hông & Core', e.checks.hip], ['Tay / Chân trụ', e.checks.base]].map(([t, v]) => `<div class="check-item"><b>${t}</b><span>${v}</span></div>`).join('');
     $('#iSteps').innerHTML = e.steps.map(s => `<li>${s}</li>`).join('');
-    $('#iErr').innerHTML = e.err.map(o => `<div class="err-card"><b>✕ ${o.e}</b><span>→ <b>Cách sửa:</b> ${o.f}</span></div>`).join('');
+    $('#iErr').innerHTML = e.err.map(o => `<div class="err-card"><b>${o.e}</b><span>${o.f}</span></div>`).join('');
     $('#iBr').textContent = e.breath;
     $('#iDose').innerHTML = LV.map((l, i) => `<div><span>${l}</span><b>${e.dose[i]}</b></div>`).join('');
     $('#iEasy').textContent = e.easy; $('#iHard').textContent = e.hard;
@@ -297,7 +297,7 @@
   $('#spd').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; libSpd = +b.dataset.s; E.speed && E.speed(libSpd); $$('#spd [data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $('#lab').onclick = () => { const on = $('#lab').getAttribute('aria-pressed') !== 'true'; $('#lab').setAttribute('aria-pressed', on); E.labels && E.labels(on); };
 
-  const CUT = { asia: [[18.5, 'Thiếu cân', '#8FAFC0'], [23, 'Bình thường', '#2F7A62'], [25, 'Thừa cân', '#C8A45D'], [30, 'Béo phì độ I', '#C2763F'], [99, 'Béo phì độ II', '#963A2C']], who: [[18.5, 'Thiếu cân', '#8FAFC0'], [25, 'Bình thường', '#2F7A62'], [30, 'Thừa cân', '#C8A45D'], [35, 'Béo phì độ I', '#C2763F'], [99, 'Béo phì độ II trở lên', '#963A2C']] };
+  const CUT = { asia: [[18.5, 'Thiếu cân', 'var(--g2)'], [23, 'Bình thường', 'var(--ink)'], [25, 'Thừa cân', 'var(--g3)'], [30, 'Béo phì độ I', 'var(--g4)'], [99, 'Béo phì độ II', 'var(--g5)']], who: [[18.5, 'Thiếu cân', 'var(--g2)'], [25, 'Bình thường', 'var(--ink)'], [30, 'Thừa cân', 'var(--g3)'], [35, 'Béo phì độ I', 'var(--g4)'], [99, 'Béo phì độ II trở lên', 'var(--g5)']] };
   const kg = () => { const w = +S.prof.w; return w >= 30 && w <= 250 ? w : 60; };
   function fillProf() { const p = S.prof; $('#age').value = p.age; $('#hgt').value = p.h; $('#wgt').value = p.w; $('#waist').value = p.waist; $('#act').value = String(p.act); $$('#sex [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === p.sex)); $$('#std [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === p.std)); $('#smp').hidden = !!p.own; }
   let bmiGoal = null;
@@ -616,6 +616,15 @@
   renderLibMode(); renderFilters(); renderInfo(); syncResults();
   if (E.ok) { E.setEx(EXM[S.ex].guideOnly ? 'stand' : S.ex, { snap: true }); E.suspend(true); }
   fillProf(); renderBMI(); renderPlan();
+
+  /* Cho khối giao diện bên dưới dùng: áp dụng lịch AI và đóng khung tìm kiếm */
+  Object.assign(window.fitnha, {
+    applyPlan(cfg) {
+      Object.assign(S.plan, { mode: cfg.mode, goal: cfg.goal, lvl: cfg.lvl, mins: cfg.mins, days: SPLIT_DAYS[cfg.days] || [0, 2, 4], swaps: {} });
+      UNDO.length = 0; save(); renderPlan();
+    },
+    closeSearch() { if (!$('#ltHead').classList.contains('search-open')) return false; setSearchOpen(false); return true; }
+  });
 })();
 
 /* ==================== KKP LUXE V5 (Navigation, Points, Timer, Bronze Statue, Nutrition, Motivation, 10-Day Sim) ==================== */
@@ -625,7 +634,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const nf = (v, d = 0) => Number(v).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const FIT = window.fitnha || {};
+  const FIT = window.fitnha || {}, S = FIT.S || { prof: {}, plan: {} }, SPLIT_GUIDE = FIT.SPLIT_GUIDE || {};
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const today = () => ymd(new Date());
   const shift = (k, n) => { const [y, m, d] = k.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)); };
@@ -640,6 +649,7 @@
     const v = document.getElementById(id); if (!v || !v.classList.contains('view')) return false;
     const changed = !v.classList.contains('on');
     VIEWS.forEach(x => x.classList.toggle('on', x === v));
+    document.body.dataset.view = id;
     $$('.nl a, .mob-tabbar a').forEach(a => {
       const active = a.getAttribute('href') === '#' + id;
       a.classList.toggle('on', active);
@@ -720,26 +730,24 @@
   function avatarSVG(p, attrs = '') {
     p = clamp(p, 0, 1); const u = 'kav' + (++UID), f = v => v.toFixed(1), X = v => (100 + v).toFixed(1), op = v => clamp(v, 0, 1).toFixed(2);
     const n = 7 + 2 * p, S = 38 + 12 * p, C = 37 + 7 * p, W = 38 - 9 * p, B = 7 * (1 - p), Hh = 35 - 4 * p, dR = 10 + 5 * p, ua = 7.5 + 4.5 * p, fa = 6.5 + 2 * p, th = 15 + 4 * p;
-    const sh = [100 + S - 1, 90], sh2 = [100 + S + 1, 98], el = [100 + S + 9 + 2 * p, 150], wr = [100 + S + 12 + 2 * p, 206], thx = 100 + Math.max(Hh * 0.5 + 2, th + 1.5), ink = '#4a2c12';
+    const sh = [100 + S - 1, 90], sh2 = [100 + S + 1, 98], el = [100 + S + 9 + 2 * p, 150], wr = [100 + S + 12 + 2 * p, 206], thx = 100 + Math.max(Hh * 0.5 + 2, th + 1.5), ink = '#101010';
     const seg = (a, b, r, ex) => { const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = -Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI; return `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(r)}" ry="${f(len / 2 + ex)}" transform="rotate(${f(ang)} ${f(cx)} ${f(cy)})"/>`; };
     const bi = [sh2[0] + (el[0] - sh2[0]) * .45 - ua * .25, sh2[1] + (el[1] - sh2[1]) * .45];
     const half = `<ellipse cx="${f(thx)}" cy="276" rx="${f(th)}" ry="56" fill="url(#${u}s)"/><path d="M99.3,60 L${X(n)},60 C${X(n + 2)},70 ${X(S - 16)},71 ${X(S - 5)},77 C${X(S + 1)},80 ${X(S + 1)},98 ${X(C + 2)},116 C${X(C + B * .5)},132 ${X(W + B)},146 ${X(W + B * .85)},163 C${X(W + B * .6)},177 ${X(Hh + 1)},183 ${X(Hh)},197 L${X(Hh)},212 L99.3,212 Z" fill="url(#${u}s)"/><path d="M99.3,${f(118 + 3 * (1 - p))} C${X(11)},130 ${X(C - 8)},127 ${X(C - 1)},110" fill="none" stroke="${ink}" stroke-width="1.3" stroke-linecap="round" opacity="${op(.16 + .6 * p)}"/>${[0, 1, 2].map(i => `<rect x="101.7" y="${126 + i * 17}" width="${f(10.5 + 1.6 * p)}" height="14" rx="4.6" fill="#fff" fill-opacity=".2" stroke="${ink}" stroke-width=".9" opacity="${op(ss(.36 + i * .17, .78 + i * .08, p))}"/>`).join('')}<path d="M99.3,188 L${X(Hh + 1.5)},186 C${X(Hh + 3)},208 ${X(Hh + 4.5)},230 ${X(Hh + 5)},252 L${X(6)},256 L99.3,238 Z" fill="url(#${u}k)"/><path d="M99.3,186.6 L${X(Hh + 1.5)},184.6 L${X(Hh + 1.9)},190.4 L99.3,192.4 Z" fill="url(#${u}g)"/><g fill="url(#${u}s)">${seg(el, wr, fa, 8)}<circle cx="${f(el[0])}" cy="${f(el[1])}" r="${f(fa + .7)}"/>${seg(sh2, el, ua, 7)}<ellipse cx="${f(wr[0] + 1)}" cy="${f(wr[1] + 12)}" rx="5.6" ry="8.6"/><ellipse cx="${f(sh[0])}" cy="${f(sh[1])}" rx="${f(dR)}" ry="${f(dR + 3)}"/></g><ellipse cx="${f(bi[0])}" cy="${f(bi[1])}" rx="${f(ua * .5)}" ry="13" fill="#fff" opacity="${op(.06 + .2 * p)}"/>`;
-    const rays = p >= .999 ? `<g class="av-rays" opacity=".55">${Array.from({ length: 18 }, (_, i) => { const a = i / 18 * Math.PI * 2; return `<line x1="${f(100 + Math.cos(a) * 72)}" y1="${f(150 + Math.sin(a) * 72)}" x2="${f(100 + Math.cos(a) * 124)}" y2="${f(150 + Math.sin(a) * 124)}" stroke="#E8D3A0" stroke-width="${i % 2 ? .6 : 1.2}"/>`; }).join('')}</g>` : '';
-    const s0 = mix('#d8c6a6', '#f6dea8', p), s1 = mix('#9c7b58', '#c98f4c', p), s2 = mix('#5b4632', '#74431a', p);
-    return `<svg viewBox="0 0 200 322" ${attrs} xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${u}s" gradientUnits="userSpaceOnUse" x1="45" y1="30" x2="150" y2="320"><stop offset="0" stop-color="${s0}"/><stop offset=".42" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient><linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a25"/><stop offset="1" stop-color="#0a120f"/></linearGradient><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8D3A0"/><stop offset="1" stop-color="#9C7A35"/></linearGradient><radialGradient id="${u}a"><stop offset="0" stop-color="#E8D3A0" stop-opacity=".7"/><stop offset="1" stop-color="#C8A45D" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="150" r="118" fill="url(#${u}a)" opacity="${op(.12 + .88 * ss(.88, 1, p))}"/>${rays}<path d="M${f(100 - n)},47 L${f(100 + n)},47 L${f(100 + n + 1)},64 L${f(100 - n - 1)},64 Z" fill="url(#${u}s)"/><g>${half}</g><g transform="matrix(-1 0 0 1 200 0)">${half}</g><ellipse cx="100" cy="34" rx="15.5" ry="19" fill="url(#${u}s)"/><path d="M84.4,33 C84.6,17 94,12.5 100,12.5 C106,12.5 115.4,17 115.6,33 C112.5,25 107,22 100,22 C93,22 87.5,25 84.4,33 Z" fill="#241a10"/></svg>`;
+    const rays = p >= .999 ? `<g class="av-rays" opacity=".55">${Array.from({ length: 18 }, (_, i) => { const a = i / 18 * Math.PI * 2; return `<line x1="${f(100 + Math.cos(a) * 72)}" y1="${f(150 + Math.sin(a) * 72)}" x2="${f(100 + Math.cos(a) * 124)}" y2="${f(150 + Math.sin(a) * 124)}" stroke="#C8102E" stroke-width="${i % 2 ? .6 : 1.2}"/>`; }).join('')}</g>` : '';
+    const s0 = mix('#d2d2d2', '#ffffff', p), s1 = mix('#858585', '#a8a8a8', p), s2 = mix('#333333', '#2a2a2a', p);
+    return `<svg viewBox="0 0 200 322" ${attrs} xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${u}s" gradientUnits="userSpaceOnUse" x1="45" y1="30" x2="150" y2="320"><stop offset="0" stop-color="${s0}"/><stop offset=".42" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient><linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3A"/><stop offset="1" stop-color="#1C1C1C"/></linearGradient><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F4F4F4"/><stop offset="1" stop-color="#9A9A9A"/></linearGradient><radialGradient id="${u}a"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="150" r="118" fill="url(#${u}a)" opacity="${op(.12 + .88 * ss(.88, 1, p))}"/>${rays}<path d="M${f(100 - n)},47 L${f(100 + n)},47 L${f(100 + n + 1)},64 L${f(100 - n - 1)},64 Z" fill="url(#${u}s)"/><g>${half}</g><g transform="matrix(-1 0 0 1 200 0)">${half}</g><ellipse cx="100" cy="34" rx="15.5" ry="19" fill="url(#${u}s)"/><path d="M84.4,33 C84.6,17 94,12.5 100,12.5 C106,12.5 115.4,17 115.6,33 C112.5,25 107,22 100,22 C93,22 87.5,25 84.4,33 Z" fill="#161616"/></svg>`;
   }
   function medalSVG(p) {
-    p = clamp(p, 0, 1); const u = 'kmd' + (++UID), R = 148, CIRC = 2 * Math.PI * R, f = v => v.toFixed(1);
-    let ticks = ''; for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, major = i % 5 === 0, r1 = major ? 127 : 132, r2 = 139; ticks += `<line x1="${f(160 + Math.cos(a) * r1)}" y1="${f(160 + Math.sin(a) * r1)}" x2="${f(160 + Math.cos(a) * r2)}" y2="${f(160 + Math.sin(a) * r2)}" stroke="${i / 60 < p ? '#E8D3A0' : 'rgba(238,240,234,.26)'}" stroke-width="${major ? 1.8 : .9}"/>`; }
-    const av = avatarSVG(p, 'x="82" y="44" width="156" height="252"');
-    return `<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="${u}d" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#235C4F"/><stop offset="1" stop-color="#091C17"/></radialGradient><linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D3A0"/><stop offset=".5" stop-color="#C8A45D"/><stop offset="1" stop-color="#9C7A35"/></linearGradient><clipPath id="${u}c"><circle cx="160" cy="160" r="122"/></clipPath></defs><circle cx="160" cy="160" r="157" fill="none" stroke="#9C7A35" stroke-width="1"/><circle cx="160" cy="160" r="${R}" fill="none" stroke="rgba(238,240,234,.12)" stroke-width="4"/><circle cx="160" cy="160" r="${R}" fill="none" stroke="url(#${u}r)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${f(CIRC)}" stroke-dashoffset="${f(CIRC * (1 - p))}" transform="rotate(-90 160 160)"/>${ticks}<circle cx="160" cy="160" r="122" fill="url(#${u}d)"/><g clip-path="url(#${u}c)">${av}</g><circle cx="160" cy="160" r="122" fill="none" stroke="rgba(200,164,93,.5)" stroke-width="1"/></svg>`;
+    p = clamp(p, 0, 1); const si = stageIx(p * MAX);
+    return window.DKPattern.profilePlate({ p, top: 'DK FITNESS', bot: `CẤP ${si + 1}, ${STAGES[si].n.toUpperCase()}`, core: avatarSVG(p, 'x="-128" y="-204" width="256" height="412"') });
   }
-  function ringMini(p) { const C = 2 * Math.PI * 14; return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#12352E"/><circle cx="18" cy="18" r="14" fill="none" stroke="rgba(238,240,234,.18)" stroke-width="3"/><circle cx="18" cy="18" r="14" fill="none" stroke="#C8A45D" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - p)).toFixed(1)}" transform="rotate(-90 18 18)"/><circle cx="18" cy="18" r="3" fill="#E8D3A0"/></svg>`; }
+  function ringMini(p) { const L = 2 * Math.PI * 15; return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/><circle cx="18" cy="18" r="15" fill="none" stroke="#C8102E" stroke-width="3" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - p)).toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`; }
 
   function renderAll() {
     const t = P.total, p = t / MAX, si = stageIx(t), st = STAGES[si], nx = STAGES[si + 1], td = P.train[today()] || 0, sk = streak();
     if ($('#navPts')) { $('#navPts').textContent = nf(t); $('#navRing').innerHTML = ringMini(p); }
-    $('#homeMedal').innerHTML = medalSVG(p); $('#homeStage').textContent = `Cấp ${si + 1} · ${st.n}`; $('#homePts').textContent = nf(t); $('#homeToday').textContent = nf(td); $('#homeStreak').textContent = sk; $('#homeNext').textContent = nx ? nf(nx.at - t) : '0';
+    $('#homeMedal').innerHTML = medalSVG(p); $('#homeStage').textContent = st.n; $('#homePts').textContent = nf(t); $('#homeToday').textContent = nf(td); $('#homeStreak').textContent = sk; $('#homeNext').textContent = nx ? nf(nx.at - t) : '0';
     $('#prMedal').innerHTML = medalSVG(p); $('#prStage').textContent = st.n; $('#prSub').textContent = nx ? `${st.d} Còn ${nf(nx.at - t)} điểm nữa để lên cấp “${nx.n}”.` : st.d;
     $('#prFill').style.width = (p * 100) + '%'; $('#prTrack').querySelectorAll('u').forEach(x => x.remove());
     STAGES.slice(1, -1).forEach(s => { const u = document.createElement('u'); u.style.left = (s.at / MAX * 100) + '%'; $('#prTrack').appendChild(u); });
@@ -764,18 +772,19 @@
   const saveT = () => { P.timer = { ...T }; saveP(); }, elapsed = () => T.acc + (T.run ? Date.now() - T.start : 0);
   const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(x).padStart(2, '0'); };
   (function buildDial() {
-    const f = v => v.toFixed(1);
-    let s = `<defs><linearGradient id="tmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D3A0"/><stop offset="1" stop-color="#9C7A35"/></linearGradient></defs><circle cx="160" cy="160" r="153" fill="none" stroke="rgba(238,240,234,.1)" stroke-width="3"/><circle id="tmArc" cx="160" cy="160" r="153" fill="none" stroke="url(#tmG)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${f(2 * Math.PI * 153)}" stroke-dashoffset="${f(2 * Math.PI * 153)}" transform="rotate(-90 160 160)"/>`;
-    for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, major = i % 5 === 0, r1 = major ? 128 : 134, r2 = 142; s += `<line class="tk" x1="${f(160 + Math.cos(a) * r1)}" y1="${f(160 + Math.sin(a) * r1)}" x2="${f(160 + Math.cos(a) * r2)}" y2="${f(160 + Math.sin(a) * r2)}" stroke="rgba(238,240,234,.28)" stroke-width="${major ? 2 : 1}"/>`; if (major) s += `<text x="${f(160 + Math.cos(a) * 114)}" y="${f(160 + Math.sin(a) * 114 + 4)}" text-anchor="middle" font-size="11" font-family="Barlow Condensed, sans-serif" font-weight="600" fill="rgba(238,240,234,.45)">${i === 0 ? 60 : i}</text>`; }
-    s += `<g id="tmHand"><circle cx="160" cy="7" r="5" fill="#E8D3A0"/></g>`; $('#tmDial').innerHTML = s;
+    const f = v => v.toFixed(1), L = 2 * Math.PI * 156;
+    let s = `<circle cx="160" cy="160" r="156" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1"/><circle id="tmArc" cx="160" cy="160" r="156" fill="none" stroke="#C8102E" stroke-width="3" stroke-dasharray="${f(L)}" stroke-dashoffset="${f(L)}" transform="rotate(-90 160 160)"/>`;
+    for (let i = 0; i < 240; i++) { if (i % 4 === 0) continue; const a = i / 240 * Math.PI * 2 - Math.PI / 2; s += `<line x1="${f(160 + Math.cos(a) * 146)}" y1="${f(160 + Math.sin(a) * 146)}" x2="${f(160 + Math.cos(a) * 149)}" y2="${f(160 + Math.sin(a) * 149)}" stroke="#fff" stroke-opacity=".28" stroke-width=".5"/>`; }
+    for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, major = i % 5 === 0; s += `<line class="tk" x1="${f(160 + Math.cos(a) * (major ? 136 : 143))}" y1="${f(160 + Math.sin(a) * (major ? 136 : 143))}" x2="${f(160 + Math.cos(a) * 149)}" y2="${f(160 + Math.sin(a) * 149)}" stroke="rgba(255,255,255,.55)" stroke-width="${major ? 1.8 : .8}"/>`; if (major) s += `<text x="${f(160 + Math.cos(a) * 122)}" y="${f(160 + Math.sin(a) * 122 + 4.4)}" text-anchor="middle" font-size="12.5" font-family="DK Tieu De, serif" font-weight="400" fill="#fff" fill-opacity=".82">${i === 0 ? 60 : i}</text>`; }
+    s += `<g id="tmHand"><line x1="160" y1="2" x2="160" y2="30" stroke="#C8102E" stroke-width="2"/><circle cx="160" cy="4" r="3" fill="#C8102E"/></g>`; $('#tmDial').innerHTML = s;
   })();
-  const tkEls = $$('#tmDial .tk'), arcLen = 2 * Math.PI * 153; let lastLit = -1;
+  const tkEls = $$('#tmDial .tk'), arcLen = 2 * Math.PI * 156; let lastLit = -1;
   function renderTimer() {
     const ms = elapsed(), min = Math.floor(ms / 60000), total = T.target * 60000, down = T.mode === 'down', shown = down ? Math.max(0, total - ms) : ms;
     $('#tmTime').textContent = fmt(down && T.run ? shown + 999 : shown); $('#tmLbl').textContent = down ? `Hẹn giờ ${T.target} phút` : 'Thời gian tập';
     $('#tmPts').textContent = `+${nf(sessionPts(min, INT[T.int].f).pts)} điểm`; $('#tmState').textContent = T.run ? `Đang tập · ${INT[T.int].n}` : ms > 0 ? 'Tạm dừng' : 'Sẵn sàng';
     const frac = down ? clamp(ms / total, 0, 1) : (ms % 3600000) / 3600000; $('#tmArc').setAttribute('stroke-dashoffset', (arcLen * (1 - frac)).toFixed(1));
-    const lit = Math.floor(frac * 60); if (lit !== lastLit) { lastLit = lit; tkEls.forEach((el, i) => el.setAttribute('stroke', i < lit ? '#E8D3A0' : 'rgba(238,240,234,.28)')); }
+    const lit = Math.floor(frac * 60); if (lit !== lastLit) { lastLit = lit; tkEls.forEach((el, i) => el.setAttribute('stroke', i < lit ? '#C8102E' : 'rgba(255,255,255,.55)')); }
     $('#tmHand').setAttribute('transform', `rotate(${((ms % 60000) / 60000 * 360).toFixed(1)} 160 160)`);
     $('#tmStart').textContent = T.run ? 'Tạm dừng' : ms > 0 ? 'Tiếp tục' : 'Bắt đầu'; $('#tmFinish').disabled = ms < 1000; $('#tmReset').disabled = ms < 1000;
     $$('#tmMode [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === T.mode));
@@ -802,7 +811,7 @@
     { n: 'Khá', s: 'sung sức', msg: 'Năng lượng tốt! Thêm một hiệp hoặc tăng nhẹ mức tạ.', note: 'Tăng tải từ từ 5–10% mỗi tuần.', min: 45, int: 'mod', plan: '45 phút, thêm một hiệp', pd: 'Làm đúng lịch và thêm 1 hiệp cho bài chính.' },
     { n: 'Bùng nổ', s: 'đầy năng lượng', msg: 'Tận dụng ngày sung sức với buổi cường độ cao!', note: 'Giữ form chuẩn ở từng lần lặp.', min: 45, int: 'hard', plan: '45 phút cường độ cao', pd: 'HIIT kết hợp bài tạ chính.' }
   ];
-  const battery = i => `<svg viewBox="0 0 40 20" aria-hidden="true"><rect x="1" y="2" width="34" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="36" y="7" width="3" height="6" rx="1" fill="currentColor"/><rect x="4" y="5" width="${(28 * (i + 1) / 5).toFixed(1)}" height="10" rx="1.5" fill="${i === 0 ? '#C2593F' : i === 1 ? '#D49A3A' : '#C8A45D'}"/></svg>`;
+  const battery = i => { const H = [16, 22, 28, 34, 40], half = d => { let o = ''; for (let k = 0; k <= i; k++) { const h = H[i - k], x = 60 + d * (17 + k * 7.6); o += `<rect x="${(x - 2.2).toFixed(1)}" y="${24 - h / 2}" width="4.4" height="${h}" fill="currentColor"/>`; } const e = 60 + d * (17 + i * 7.6 + 6); return o + `<path d="M${60 + d * (17 + i * 7.6)} 24H${e}" stroke="currentColor" stroke-width="2"/>`; }; return `<svg viewBox="0 0 120 48" aria-hidden="true"><path d="M43 24H77" stroke="currentColor" stroke-width="2"/>${half(-1)}${half(1)}</svg>`; };
   const enBtns = i => EN.map((e, k) => `<button type="button" class="en-btn" data-en="${k}" aria-pressed="${k === i}">${battery(k)}<span>${e.n}<small>${e.s}</small></span></button>`).join('');
   let enSel = -1;
   function renderEnergy() { $('#enLevels').innerHTML = enBtns(enSel); $('#homeEnergy').innerHTML = enBtns(enSel); if (enSel < 0) { $('#enResult').hidden = true; return; } const e = EN[enSel]; $('#enResult').hidden = false; $('#enMsg').textContent = e.msg; $('#enNote').textContent = e.note; $('#enPlanH').textContent = e.plan; $('#enPlanP').textContent = e.pd; $('#enGo').textContent = `Hẹn giờ ${e.min} phút`; }
@@ -832,7 +841,7 @@
     ['Kỷ luật', 'Giấc ngủ, bữa ăn và buổi tập: ba việc nhỏ làm nên một thay đổi lớn.', 'Đi ngủ trước 23 giờ tối nay.'],
     ['Tiến bộ', 'Hôm nay bạn đã khỏe hơn phiên bản của chính mình tuần trước.', 'So số lần lặp hôm nay với tuần trước.'],
     ['Tiến bộ', 'Cơ bụng được tạo ra trong phòng tập và được lộ ra trong căn bếp.', 'Thêm một phần rau xanh vào bữa tối.'],
-    ['Tiến bộ', 'Mỗi trăm điểm là một bước gần hơn tới sáu múi.', 'Xem tượng đồng của bạn đang ở cấp nào.'],
+    ['Tiến bộ', 'Mỗi trăm điểm là một bước gần hơn tới sáu múi.', 'Xem bức tượng của bạn đang ở cấp nào.'],
     ['Tiến bộ', 'Thay đổi nhỏ mỗi ngày, cộng dồn vài tháng, thành khác biệt ai cũng thấy.', 'Ghi lại cân nặng và vòng eo hôm nay.'],
     ['Tiến bộ', 'Không ai thấy những buổi tập lúc 6 giờ sáng, nhưng ai cũng thấy kết quả.', 'Thử tập buổi sáng một lần trong tuần này.'],
     ['Tiến bộ', 'Cái mỏi hôm nay là sức mạnh của ngày mai đang được xây.', 'Giãn cơ 3 phút sau buổi tập.'],
@@ -853,7 +862,7 @@
     const ids = pool.splice(0, 3);
     $('#deck').innerHTML = ids.map((id, k) => {
       const [c, q, ch] = CARDS[id];
-      return `<button type="button" class="fcard" data-k="${k}" aria-label="Lá bài ${k + 1}, chạm để lật"><span class="fc-face fc-back"><span class="mono">K</span><small>Chạm để lật</small></span><span class="fc-face fc-front"><span><span class="cat">${c}</span></span><q>${q}</q><span class="ch"><b>Thử thách nhỏ</b>${ch}<br><span class="fc-say" role="button" tabindex="0" data-say="${esc(q)}">Nghe lời nhắn</span></span></span></button>`;
+      return `<button type="button" class="fcard" data-k="${k}" aria-label="Lá bài ${k + 1}, chạm để lật"><span class="fc-face fc-back">${window.DKPattern.card()}<small>Chạm để lật</small></span><span class="fc-face fc-front"><span><span class="cat">${c}</span></span><q>${q}</q><span class="ch"><b>Thử thách nhỏ</b>${ch}<br><span class="fc-say" role="button" tabindex="0" data-say="${esc(q)}">Nghe lời nhắn</span></span></span></button>`;
     }).join('');
     $('#ftCount').textContent = `Đã lật 0/3 lá · tổng ${opened} lá`;
   }
@@ -877,7 +886,7 @@
     keep: [['Bữa sáng', .25, 'Bánh mì nguyên cám, 2 trứng ốp ít dầu, 1 hộp sữa tươi không đường.'], ['Bữa trưa', .35, '1 chén cơm, bò xào bông cải xanh, canh rau ngót.'], ['Bữa phụ', .1, 'Chuối và một nắm nhỏ hạt điều.'], ['Bữa tối', .3, 'Cá hồi áp chảo, khoai lang luộc, salad trộn dầu ô liu.']],
     gain: [['Bữa sáng', .22, 'Phở bò tô vừa thêm 1 quả trứng, hoặc xôi đậu xanh với sữa đậu nành.'], ['Phụ sáng', .13, 'Sinh tố chuối, sữa tươi, 40 g yến mạch và 1 muỗng bơ đậu phộng.'], ['Bữa trưa', .3, '1,5 chén cơm, cá kho hoặc thịt nạc, đậu phụ, rau xào dầu ô liu.'], ['Sau tập', .12, 'Sữa chua, chuối và một nắm hạt điều.'], ['Bữa tối', .23, 'Cơm, cá hồi hoặc thịt bò, khoai lang và rau xanh.']]
   };
-  const PLATE = { lose: [['Rau xanh', .5, '#6F9A84'], ['Đạm nạc', .25, '#C8A45D'], ['Tinh bột tốt', .25, '#E3D3AE']], keep: [['Rau xanh', .4, '#6F9A84'], ['Đạm nạc', .3, '#C8A45D'], ['Tinh bột tốt', .3, '#E3D3AE']], gain: [['Rau xanh', .3, '#6F9A84'], ['Đạm', .3, '#C8A45D'], ['Tinh bột', .4, '#E3D3AE']] };
+  const PLATE = { lose: [['Rau xanh', .5, 'var(--ink)'], ['Đạm nạc', .25, '#C8102E'], ['Tinh bột tốt', .25, '#A8A8A8']], keep: [['Rau xanh', .4, 'var(--ink)'], ['Đạm nạc', .3, '#C8102E'], ['Tinh bột tốt', .3, '#A8A8A8']], gain: [['Rau xanh', .3, 'var(--ink)'], ['Đạm', .3, '#C8102E'], ['Tinh bột', .4, '#A8A8A8']] };
   const FOODS = [
     ['pro', 'Ức gà bỏ da', '100 g đã nấu', 165, 31, 'Đạm nạc cao, rất ít mỡ. Áp chảo, luộc hoặc nướng thay vì chiên.', ['lose', 'keep', 'gain']],
     ['pro', 'Trứng gà', '1 quả lớn', 72, 6, 'Đạm hoàn chỉnh, rẻ, dễ chế biến. Lòng đỏ có choline và vitamin D.', ['lose', 'keep', 'gain']],
@@ -929,8 +938,8 @@
     const g = nuGoal || autoGoal(), r = nutri(g);
     $$('#nuGoal [data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === g));
     $('#nuKcal').textContent = nf(r.kcal); $('#nuRate').textContent = `Mục tiêu ${NG[g]} — TDEE ước tính ${nf(Math.round(r.tdee / 10) * 10)} kcal/ngày.`;
-    const M = [['Đạm', r.pro, 4, '#E8D3A0'], ['Tinh bột', r.carb, 4, '#8FB3A1'], ['Chất béo', r.fat, 9, '#C8A45D']], tot = M.reduce((s, m) => s + m[1] * m[2], 0) || 1;
-    let a = -Math.PI / 2, svg = ''; M.forEach(m => { const da = m[1] * m[2] / tot * Math.PI * 2; svg += `<path d="${arc(60, 60, 46, a + .03, a + da - .03)}" fill="none" stroke="${m[3]}" stroke-width="16"/>`; a += da; });
+    const M = [['Đạm', r.pro, 4, '#C8102E'], ['Tinh bột', r.carb, 4, '#FFFFFF'], ['Chất béo', r.fat, 9, '#7A7A7A']], tot = M.reduce((s, m) => s + m[1] * m[2], 0) || 1;
+    let a = -Math.PI / 2, svg = ''; M.forEach(m => { const da = m[1] * m[2] / tot * Math.PI * 2; svg += `<path d="${arc(60, 60, 46, a + .03, a + da - .03)}" fill="none" stroke="${m[3]}" stroke-width="10"/>`; a += da; });
     $('#nuDonut').innerHTML = svg; $('#nuMacro').innerHTML = M.map(m => `<li><i style="background:${m[3]}"></i><span>${m[0]}</span><b>${nf(m[1])} g</b></li>`).join('');
     $('#nuFacts').innerHTML = [['Đạm mỗi bữa', nf(Math.round(r.pro / 4)), 'g'], ['Chất xơ', nf(r.fiber), 'g'], ['Nước', nf(r.water, 1), 'lít'], ['TDEE', nf(Math.round(r.tdee / 10) * 10), 'kcal']].map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}<small>${x[2]}</small></dd></div>`).join('');
     let pa = -Math.PI / 2, ps = '<circle cx="120" cy="120" r="112" fill="var(--card)" stroke="var(--line)"/>';
@@ -962,12 +971,12 @@
     const line = a => a.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
     let s = '';
     [0, 5000, 10000].forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${yp(v).toFixed(1)}" y2="${yp(v).toFixed(1)}" stroke="var(--line)"/><text x="${L - 8}" y="${(yp(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mut)">${v ? nf(v / 1000) + 'k' : '0'}</text>`; });
-    [24, 18, 12].forEach(v => { s += `<text x="${W - R + 8}" y="${(yf(v) + 4).toFixed(1)}" font-size="11" fill="var(--cali)">${v}%</text>`; });
+    [24, 18, 12].forEach(v => { s += `<text x="${W - R + 8}" y="${(yf(v) + 4).toFixed(1)}" font-size="11" fill="var(--mut)">${v}%</text>`; });
     for (let i = 0; i <= 10; i++) s += `<text x="${xs(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${i === d ? 'var(--ink)' : 'var(--mut)'}" font-weight="${i === d ? 700 : 400}">N${i}</text>`;
-    s += `<path d="${line(pts)}" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".45"/><path d="${line(fats)}" fill="none" stroke="var(--cali)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".45"/>`;
+    s += `<path d="${line(pts)}" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-dasharray="3 4" opacity=".45"/><path d="${line(fats)}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".45"/>`;
     const sp = pts.slice(0, d + 1), sf = fats.slice(0, d + 1);
-    if (d > 0) s += `<path d="${line(sp)} L${sp[sp.length - 1][0].toFixed(1)},${yp(0).toFixed(1)} L${L},${yp(0).toFixed(1)} Z" fill="var(--gold)" opacity=".16"/><path d="${line(sp)}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round"/><path d="${line(sf)}" fill="none" stroke="var(--cali)" stroke-width="2.4" stroke-linejoin="round"/>`;
-    const q = sp[sp.length - 1]; s += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>`;
+    if (d > 0) s += `<path d="${line(sp)} L${sp[sp.length - 1][0].toFixed(1)},${yp(0).toFixed(1)} L${L},${yp(0).toFixed(1)} Z" fill="#C8102E" opacity=".16"/><path d="${line(sp)}" fill="none" stroke="#C8102E" stroke-width="3" stroke-linejoin="round"/><path d="${line(sf)}" fill="none" stroke="var(--mut)" stroke-width="2.4" stroke-linejoin="round"/>`;
+    const q = sp[sp.length - 1]; s += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5" fill="#C8102E" stroke="var(--bg)" stroke-width="2"/>`;
     $('#simChart').innerHTML = s;
   }
   function renderSim(d, animate = true) {
@@ -1072,15 +1081,7 @@
         days: +$('#apDays').value,
         mins: +$('#apMins').value
       };
-      S.plan.mode = cfg.mode;
-      S.plan.goal = cfg.goal;
-      S.plan.lvl = cfg.lvl;
-      S.plan.mins = cfg.mins;
-      S.plan.days = SPLIT_DAYS[cfg.days] || [0, 2, 4];
-      S.plan.swaps = {};
-      UNDO.length = 0;
-      save();
-      renderPlan();
+      FIT.applyPlan(cfg);
       setAiPlanOpen(false);
       go('#lich-trinh', true);
       toast(`Đã áp dụng lịch ${cfg.days} buổi/tuần: ${SPLIT_GUIDE[cfg.days]}`);
@@ -1096,7 +1097,7 @@
     const m = mode === 'mobile' ? 'mobile' : 'desktop';
     document.documentElement.dataset.device = m;
     if (save) try { localStorage.setItem(DEV_KEY, m); } catch (e) {}
-    if (devBtn) devBtn.innerHTML = m === 'mobile' ? '📱 <span class="dev-txt">Điện thoại</span>' : '💻 <span class="dev-txt">Máy tính</span>';
+    if (devBtn) devBtn.innerHTML = m === 'mobile' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="dev-txt">Điện thoại</span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M7 21h10M12 17v4"/></svg><span class="dev-txt">Máy tính</span>';
     if (devGate) devGate.hidden = true;
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
   }
@@ -1138,7 +1139,7 @@
         ggAuthBtn.innerHTML = (pic ? `<img src="${pic}" alt="">` : `<span class="gg-av-init">${init}</span>`) +
           `<span id="ggAuthLabel">${esc((u.name || u.email.split('@')[0]).slice(0, 16))}</span>`;
       } else {
-        ggAuthBtn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.5-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c.9-2.9 3.6-5 6.8-5z"/></svg><span id="ggAuthLabel">Đăng nhập Google</span>`;
+        ggAuthBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg><span id="ggAuthLabel">Đăng nhập</span>';
       }
     }
     if ($('#ggProfTitle')) $('#ggProfTitle').textContent = u ? `Đã liên kết Google: ${u.name || u.email}` : 'Chưa liên kết tài khoản Google';
@@ -1230,7 +1231,7 @@
         if (pb) pb.click();
       }
     } else if (e.key === 'Escape') {
-      if (ltHead && ltHead.classList.contains('search-open')) { setSearchOpen(false); return; }
+      if (FIT.closeSearch && FIT.closeSearch()) return;
       if (ggModal && !ggModal.hidden) { ggModal.hidden = true; return; }
       const cw = $('#kkpChatWin');
       if (cw && !cw.hidden) { cw.hidden = true; return; }

@@ -8,6 +8,19 @@
 - **Trợ lý PT AI (`assets/js/chatbot.js`)**: Hybrid RAG đọc trực tiếp 86 bài tập + chỉ số BMI/TDEE cá nhân + tab **Dạy Bot** tự nạp kiến thức (hỗ trợ xuất/nhập JSON & tùy chọn Gemini API).
 - **Lịch tập 4 tuần**, **Dinh dưỡng (BMI/TDEE + 32 thực phẩm)**, **Động lực (32 thẻ lật + thở 64s)**, **Bấm giờ & tích điểm (tượng đồng 6 cấp)** và **Mô phỏng 10 ngày**.
 
+## Giao diện đen, trắng, đỏ
+
+- **Màu:** đen và trắng là nền. Đỏ (`#C8102E`) chỉ dùng cho nút, liên kết, tên bài tập, nhóm cơ đang tập và tiến độ.
+- **Chữ:** tiêu đề dùng Noto Serif Display, nội dung và nút dùng Mona Sans. Cả hai theo giấy phép OFL, để sẵn trong `assets/fonts`.
+- **Ảnh** trong `assets/images/studio` được dựng từ chính mô hình 3D của web, không dùng ảnh ngoài.
+- **Hoa văn** (`assets/js/dk-patterns.js`): các vành đồng tâm của trống đồng Đông Sơn, vẽ lại bằng động tác gym với nét khắc mảnh như mặt đồng hồ. Tất cả là vector do mã vẽ ra.
+- **Kiểu dáng** nằm trong `assets/css/dk-noir.css`. `style.css` được nạp làm lớp nền cho bố cục.
+- Nút hình tròn nửa đen nửa trắng trên thanh điều hướng dùng để đổi nền sáng hoặc tối.
+
+### Sửa phần giới thiệu nhà sáng lập
+
+Mở `assets/js/dk-founders.js` rồi điền `anh`, `vaiTro`, `gioiThieu`, `lienHe` cho từng người. Mục để trống sẽ tự ẩn.
+
 ## Thư viện bài tập
 - Trong **Xem mô hình 3D mẫu**, kéo thanh **Tua động tác** để dừng tại một thời điểm. Kéo trên nhân vật để xoay, chọn **Phát** để tiếp tục. Đồng hồ hiển thị thời gian của một chu kỳ ở tốc độ chuẩn.
 - **Đạp đùi máy nghiêng 45°** và **Đạp bắp chân máy** dùng chung khung ray, với vị trí bàn đạp riêng cho từng bài. **Kéo xô cáp cao** và **Kéo xô một tay về hông** sử dụng thanh ngang hoặc tay cầm đơn. Chồng tạ di chuyển theo độ dài đoạn cáp kéo ra.
@@ -36,6 +49,6 @@ python -m http.server 8765
 
 Sau đó mở `http://localhost:8765/` trên trình duyệt (mặc định vào mục **Tổng quan**).
 
-## Nhóm thực hiện
+## Nhà đồng sáng lập
 - Phạm Trần Quốc Khánh
 - Trương Ngọc Vĩnh Khang

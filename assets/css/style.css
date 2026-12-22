@@ -1201,10 +1201,10 @@ body:has(#panel3d:not([hidden])) #kkpChatFab svg { flex:none; }
 
 /* ===== Chế độ chọn thiết bị (PC / Điện thoại) & Đăng nhập Google ===== */
 :root[data-device=mobile] #bai-tap { display: block !important; max-width: 560px !important; margin-inline: auto; }
-:root[data-device=mobile] .lt-head { position: static !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--line) !important; background: var(--bg) !important; padding: 18px 16px !important; }
+:root[data-device=mobile] .lt-head { position: static !important; height: auto !important; border-right: 0 !important; padding: 24px 16px !important; }
 :root[data-device=mobile] .lt-top p.eyebrow, :root[data-device=mobile] .lt-top p:not(.eyebrow) { display: block !important; }
 :root[data-device=mobile] .lt-filter-toggle, :root[data-device=mobile] .lt-close-drawer { display: none !important; }
-:root[data-device=mobile] .lt-drawer { display: grid !important; gap: 10px; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+:root[data-device=mobile] .lt-drawer { display: grid !important; gap: 10px; }
 :root[data-device=mobile] .lt-head .cards { display: flex !important; overflow-x: auto !important; overflow-y: hidden !important; flex-direction: row !important; gap: 8px !important; padding: 10px 0 12px !important; max-height: none !important; }
 :root[data-device=mobile] .lt-head .card { flex: none !important; width: 168px !important; }
 :root[data-device=mobile] .lt-body { padding: 16px 16px 56px !important; }
@@ -1365,10 +1365,10 @@ button:active { transform: scale(.97); }
   input, select, textarea { font-size: 16px !important; }
 
   /* Tối ưu khu vực Luyện tập trên điện thoại */
-  .lt-head { padding: 14px 14px 12px !important; }
+  .lt-head { padding: 24px 16px 16px; }
   .lt-top { gap: 10px !important; }
-  .lt-top h2 { font-size: 26px !important; }
-  .lt-top p { font-size: 13.5px !important; margin-top: 4px !important; }
+  
+  
   .lh-tools { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .search-in { width: 100%; min-height: 44px; border-radius: 999px; padding: 0 16px; }
   .ai-plan-btn { min-height: 44px; padding: 0 13px; font-size: 13px; }
@@ -1409,7 +1409,7 @@ button:active { transform: scale(.97); }
   /* Căn chỉnh khoảng trống dễ thở cho các section khác */
   .band { padding-block: 22px; }
   .wrap { padding-inline: 14px; }
-  .hh-title { font-size: clamp(30px, 8vw, 40px) !important; line-height: 1.12; }
+  
   .hh-brand img { width: 46px; height: 46px; }
   .ai-plan-grid { grid-template-columns: minmax(0, 1fr); }
   .ai-plan-acts button { flex: 1; justify-content: center; }
