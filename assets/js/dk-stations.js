@@ -217,9 +217,202 @@ window.createDKStations = function (T, scene, { chromeMat, rubberMat, trimGoldMa
     return {base,tower,stack,bar,handle,rollers,loadLine,pullLine,wheels,stopper,straps,topLine,housings};
   }
 
+  // Seated machines. The frame is stationary. Each lever is a rigid
+  // assembly rotating about one bearing, including its grip and end caps.
+  const seatedUnits = new Map();
+  const graphite = new T.MeshStandardMaterial({color:0x32363b,roughness:.44,metalness:.32});
+  const alloy = new T.MeshStandardMaterial({color:0x969da1,roughness:.38,metalness:.54});
+  const vinyl = new T.MeshStandardMaterial({color:0x25272a,roughness:.66,metalness:.05});
+  const ink = new T.MeshStandardMaterial({color:0x131519,roughness:.57,metalness:.16});
+  const seatY=.454, pressPivot=.15, pressRadius=.844, pressZ=.295;
+  const flyRadius=.573, flyHeight=1.006, flyZ=-.027;
+  const flyAngle=d=>1.335-1.56*d, pressAngle=d=>-.132+.367*d;
+  function makeSeated(prop) {
+     const fly=prop==='pec_deck', curl=prop==='leg_curl', leg=curl||prop==='leg_ext';
+    const label=leg ? (curl?'Leg Curl':'Leg Extension') : fly?'Pec Deck':'Chest Press';
+    const base=group(scene,'DK • '+label);
+    const levers=[];
+    const tilt=fly?-.052:-.14;
+    const towerX=fly?0:-.56, towerZ=fly?-.58:-.36, top=fly?1.765:1.466;
+    // Welded chassis with separate floor skids and moulded end caps.
+    stabilizer(base,-.59,fly?.75:1.33);
+    if(fly) stabilizer(base,.21,.53);
+    for(const s of sides){
+      const x=s*(fly?.116:.46);
+      const z=fly?.214:.592;
+      box(base,graphite,x,.063,(z-.59)/2,.085,.09,z+.6,.017);
+      box(base,rubberMat,x,.046,z,.105,.09,.118,.013);
+      tube(base,alloy,x,.11,z-.035,.012,.011);
+    }
+    if(!fly) box(base,graphite,0,.082,.025,.927,.08,.11,.012);
+    box(base,frame,0,.105,-.246,.126,.11,.697,.013);
+    const back=group(base,'Upholstery • '+label,0,.496,-.117);
+    back.rotation.x=tilt;
+    box(back,graphite,0,.311,-.111,.091,.835,.079,.014);
+    box(back,ink,0,.316,-.054,.31,.657,.057,.027);
+    box(back,vinyl,0,.327,-.012,.321,.65,.09,.043);
+    for(const s of sides) {
+      box(back,pad,s*.144,.302,.003,.047,.567,.086,.023);
+      box(back,accent,s*.164,.307,-.012,.008,.518,.008,.003);
+      tube(back,alloy,s*.055,.632,-.087,.009,.012,'z');
+    }
+    box(back,vinyl,0,.758,-.012,.235,.192,.085,.04);
+    box(back,accent,0,.853,-.008,.125,.008,.032,.003);
+    beam(base,graphite,0,.14,-.48,.832,fly?-.242:-.279,.081);
+    box(base,steel,0,.222,.07,.106,.293,.113,.013);
+    box(base,alloy,0,.355,.07,.079,.142,.084,.007);
+    for(let i=0;i<4;i++) tube(base,ink,.041,.31+i*.022,.07,.005,.006,'x');
+    tube(base,accent,.083,.289,.07,.022,.078,'x');
+    box(base,ink,0,seatY-.064,.057,.368,.052,.407,.023);
+    box(base,accent,0,seatY-.044,.057,.378,.012,.421,.005);
+    box(base,vinyl,0,seatY-.021,.057,.386,.067,.425,.032);
+    // Selectorized load tower, guide rods, fixed return sheave and moving pin.
+    const tower=group(base,label+' tower',towerX,0,towerZ);
+    if(!fly) tower.rotation.y=.36;
+    box(tower,graphite,0,top/2,-.088,.37,top-.084,.042,.019);
+    box(tower,ink,0,top/2,-.061,.313,top-.145,.018,.008);
+    for(const s of sides) {
+      box(tower,graphite,s*.183,top/2,0,.062,top,.163,.027);
+      box(tower,alloy,s*.183,top/2,.082,.029,top-.105,.006,.002);
+      tube(tower,chromeMat,s*.1,top/2,.021,.012,top-.1);
+      tube(tower,ink,s*.1,.133,.021,.028,.09);
+    }
+    box(tower,graphite,0,top-.041,0,.42,.103,.172,.045);
+    box(tower,accent,0,top-.094,.082,.32,.009,.008,.003);
+    const stack=group(tower,label+' selected plates');
+    for(let i=0;i<14;i++){
+      const y=.188+.033*i;
+      const parent=i<8?tower:stack;
+      box(parent,i===13?steel:pad,0,y,.021,.292,.031,.125,.006);
+      tube(parent,alloy,0,y,.084,.006,.006,'z');
+      box(parent,alloy,-.106,y,.085,.029,.005,.002,.001);
+    }
+    tube(stack,accent,0,.452,.114,.016,.066,'z');
+    tube(stack,chromeMat,0,.675,.021,.022,.098);
+    const line=tube(tower,cable,0,1,.021,.005,1);
+    const pulley=tube(tower,steel,0,top-.155,-.029,.05,.063,'x');
+    for(const s of sides) tube(tower,alloy,s*.034,top-.155,-.029,.054,.007,'x');
+    for(let i=-1;i<=1;i++) box(tower,i===0?accent:alloy,i*.033,top-.042,.089,.02,.05,.007,.003).rotation.z=-.31;
+    if(leg){
+       const pivotY=.52, pivotZ=.429;
+       const rotor=group(base,label+' lever',0,pivotY,pivotZ);
+       const offset=curl?-.098:.098;
+       for(const s of sides){
+         // Side-mounted grips leave room for the thighs.
+         beam(base,graphite,s*.267,.10,.02,.584,.036,.058);
+         box(base,graphite,s*.267,.616,.036,.05,.091,.052);
+         box(base,graphite,s*.31,.122,.02,.31,.07,.075);
+         tube(base,alloy,s*.267,.639,.135,.016,.237,'z');
+         const grip=group(base,label+' grip '+s,s*.267,.639,.151);
+         tube(grip,rubberMat,0,0,0,.018,.165,'z');
+         tube(grip,accent,0,0,.09,.021,.013,'z');
+         beam(base,graphite,s*.306,.114,.198,pivotY,pivotZ,.069);
+         box(base,graphite,s*.38,.116,.199,.215,.084,.087);
+         tube(base,steel,s*.314,pivotY,pivotZ,.093,.045,'x');
+         tube(base,accent,s*.342,pivotY,pivotZ,.064,.016,'x');
+         tube(base,chromeMat,s*.356,pivotY,pivotZ,.029,.022,'x');
+         tube(base,steel,s*.278,pivotY,pivotZ,.042,.073,'x');
+         beam(rotor,graphite,s*.247,0,0,-.355,offset,.048);
+         tube(rotor,vinyl,s*.114,-.355,offset,.058,.204,'x');
+         tube(rotor,alloy,s*.229,-.355,offset,.035,.044,'x');
+         tube(rotor,accent,s*.27,-.355,offset,.022,.012,'x');
+         if(curl){
+           beam(base,steel,s*.21,.454,.14,.67,.247,.035);
+           tube(base,vinyl,s*.108,.672,.247,.052,.188,'x');
+         }
+       }
+       tube(rotor,steel,0,-.355,offset,.021,.539,'x');
+       if(curl) tube(base,alloy,0,.672,.247,.018,.46,'x');
+       return {base,rotor,stack,line,pulley,top};
+     }
+     if(fly){
+      for(const s of sides) {
+        beam(base,graphite,s*.154,1.711,-.57,1.711,-.027,.076);
+        box(base,frame,s*.178,1.715,flyZ,.154,.076,.143,.022);
+        tube(base,alloy,s*.194,1.73,flyZ,.031,.114);
+        tube(base,accent,s*.194,1.779,flyZ,.042,.009);
+      }
+      box(base,graphite,0,1.714,flyZ,.39,.079,.088,.016);
+    }else{
+      box(base,frame,-.56,.049,-.348,.24,.082,.498,.015);
+      box(base,graphite,0,.147,.295,.934,.071,.069);
+      for(const s of sides){
+        box(base,graphite,s*.414,.118,pressZ,.095,.123,.169,.023);
+        tube(base,steel,s*.449,pressPivot,pressZ,.071,.164,'x');
+      }
+    }
+    for(const s of sides){
+      const arm=group(base,label+' lever '+s, s*(fly?.194:.482),fly?1.614:pressPivot,fly?flyZ:pressZ);
+      levers.push({arm,s});
+      if(fly){
+        tube(arm,steel,0,.017,0,.088,.054);
+        tube(arm,accent,0,.049,0,.08,.011);
+        tube(arm,alloy,0,.076,0,.024,.082);
+        box(arm,graphite,0,0,flyRadius/2,.055,.075,flyRadius+.038,.015);
+        box(arm,alloy,0,-.032,flyRadius/2,.032,.015,flyRadius-.064,.005);
+        tube(arm,steel,0,-.206,flyRadius,.025,.441);
+        tube(arm,chromeMat,0,-.434,flyRadius,.018,.228);
+        tube(arm,accent,0,-.397,flyRadius,.029,.016);
+        tube(arm,chromeMat,0,-.596,flyRadius,.014,.258);
+        const grip=group(arm,label+' grip '+s,0,flyHeight-1.614,flyRadius);
+        tube(grip,rubberMat,0,0,0,.018,.19);
+        for(const end of sides) tube(grip,alloy,0,end*.103,0,.021,.013);
+        tube(arm,steel,0,-.046,0,.034,.02);
+      }else{
+        // The forward bend clears the elbow at the bottom of the stroke.
+        beam(arm,graphite,0,.02,0,.629,.056,.06,.074);
+        beam(arm,graphite,0,.623,.056,pressRadius,0,.06,.074);
+        box(arm,alloy,s*.03,.335,.029,.006,.433,.024,.003).rotation.x=.089;
+        tube(arm,steel,0,pressRadius,0,.038,.079,'x');
+        tube(arm,chromeMat,-s*.125,pressRadius,0,.014,.261,'x');
+        tube(arm,accent,-s*.066,pressRadius,0,.024,.018,'x');
+        const grip=group(arm,label+' grip '+s,-s*.17,pressRadius,0);
+        tube(grip,rubberMat,0,0,0,.018,.164,'x');
+        tube(grip,alloy,-s*.087,0,0,.02,.012,'x');
+        tube(arm,ink,s*.036,0,0,.068,.038,'x');
+        tube(arm,accent,s*.057,0,0,.048,.008,'x');
+        tube(arm,alloy,s*.065,0,0,.027,.014,'x');
+      }
+    }
+    return {base,levers,stack,line,pulley,top};
+  }
+  // Share one analytic path between the machine and the arm solver.
+  function seatedPose(prop,d,legAngle=0) {
+    const fly=prop==='pec_deck', unit=seatedUnits.get(prop);
+    if(!unit) return;
+    if(unit.rotor) unit.rotor.rotation.x=legAngle;
+    else for(const {arm,s} of unit.levers) {
+      if(fly) arm.rotation.y=s*flyAngle(d);
+      else arm.rotation.x=pressAngle(d);
+    }
+    const rise=d*(fly?.309:.216);
+    unit.stack.position.y=rise;
+    unit.line.scale.y=unit.top-.155-.724-rise;
+    unit.line.position.y=.724+rise+unit.line.scale.y/2;
+    unit.pulley.rotation.x=-rise/.05;
+  }
+  function seatedGrip(prop,d,s,point,normal) {
+    if(prop==='leg_curl' || prop==='leg_ext'){
+       point.set(s*.267,.639,.151);
+       normal.set(0,-1,0);
+     }else if(prop==='pec_deck'){
+      const a=flyAngle(d);
+      normal.set(s*Math.sin(a),0,Math.cos(a));
+      point.set(s*.194,flyHeight,flyZ).addScaledVector(normal,flyRadius);
+    }else{
+      const a=pressAngle(d);
+      normal.set(0,0,1);
+      point.set(s*.312,pressPivot+pressRadius*Math.cos(a),pressZ+pressRadius*Math.sin(a));
+    }
+  }
+
+
   let press, lat;
   const twinPath={x:0,front:.195}, singlePath={x:.241,front:.465};
   function select(prop) {
+    for(const [key,unit] of seatedUnits) unit.base.visible=prop===key;
+    if(['chest_press','pec_deck','leg_ext','leg_curl'].includes(prop) && !seatedUnits.has(prop))
+      seatedUnits.set(prop,makeSeated(prop));
     if (press) press.base.visible = false;
     if (lat) lat.base.visible = false;
     if (prop==='leg_press') {
@@ -287,5 +480,5 @@ window.createDKStations = function (T, scene, { chromeMat, rubberMat, trimGoldMa
     syncCableSeg(loadLine,0,2.008,.87,0,.724+rise,.87,.005);
     for(const wheel of wheels) wheel.rotation.x = -rise/.061;
   }
-  return {select,pressPose,barPose,pull};
+  return {select,pressPose,barPose,pull,seatedPose,seatedGrip};
 };

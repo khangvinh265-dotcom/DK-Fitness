@@ -1,4 +1,24 @@
-# DK Fitness
+# DK Fitness Studio 11
+
+Mở `index.html` để xem trang Hôm nay. Chọn một ngày trong tuần, mở buổi tập hoặc bấm Tạo lịch. Khi chọn Tại nhà, bạn có thể chọn thêm đôi tạ đơn. Ảnh trong thư viện được kết xuất từ 86 mô hình bài tập của DK Fitness.
+
+Dấu tích ghi nhận buổi được đánh dấu đã tập. Mục Nhóm cơ vừa tập lấy nhóm cơ chính từ các bài trong buổi đã ghi, không đo mức phục hồi. Nhật ký lưu theo ngày trên trình duyệt và không tự đồng bộ khi chuyển thiết bị hoặc đổi đường dẫn tệp. Bấm dấu cộng để thêm hoặc xóa khẩu phần, chỉnh lượng nước. Camera đếm lần tập mặc định tắt và có thể bật trong buổi tập.
+
+## Tự xếp lịch 4 tuần
+
+Mở [Lịch tập](index.html#lich-trinh) để chỉnh trực tiếp. Để xem thử trước khi thay đổi, vào **Luyện tập → Tự xếp lịch**. Chọn mục tiêu, nơi tập, trình độ, ngày rảnh và số phút tối đa. Bấm **Xem lịch đề xuất** rồi **Áp dụng vào Lịch tập 4 tuần** để bắt đầu lại ở tuần 1. Bộ xếp lịch chạy ngay trên trình duyệt.
+
+- Lịch mặc định cho người mới gồm ba buổi toàn thân vào thứ Hai, Tư, Sáu. Chọn đúng dụng cụ đang có. Khi chỉ có tường và sàn, bài lưng trên nhẹ chưa thể thay thế hoàn toàn bài kéo có tải.
+- Thời gian dự kiến gồm 5 phút khởi động, các hiệp tập, nghỉ và 2 phút thả lỏng. Có thể nghỉ thêm nếu cần. Nút **Giảm tải buổi này** có hiệu lực tạm thời cho ngày đã chọn và được đặt lại khi tải lại trang.
+- Tuần 2–3 chỉ tăng khi bạn bật tùy chọn và buổi tập còn đủ thời gian. Tuần 4 giảm khối lượng. Lịch dành cho người lớn khỏe mạnh. Dừng nếu đau và hỏi chuyên gia khi đang chấn thương hoặc bị hạn chế vận động.
+
+Xem các nguồn tham khảo trong **Cách xếp lịch và lưu ý khi tập**. Chạy `node --test tests/planner.test.cjs` để kiểm tra bộ xếp lịch.
+
+## Xem chuyển động 3D
+
+Mở `index.html`, chọn **Luyện tập** và mở bài muốn xem. Chọn **Sau** và **0,5×** để theo dõi khuỷu khi hạ người. Chọn **Cận tay** để xem tay nắm thanh xà, cán tạ hoặc tay cầm máy. Kéo thanh tua để dừng ở một tư thế. Chọn **Góc chuẩn** để xem toàn thân.
+
+Các liên kết mở trực tiếp gồm [Kéo xà đơn](index.html#3d-pullup), [Cuốn tạ búa](index.html#3d-hammer_curl), [Đẩy ngực máy ngồi](index.html#3d-chest_press_machine) và [Pec Deck](index.html#3d-pec_deck).
 
 Ứng dụng web luyện tập **Calisthenics & Gym** toàn diện, chạy 100% trên trình duyệt:
 
@@ -6,7 +26,7 @@
 - **Mô hình 3D tương tác** mở mặc định ở chế độ **Giải phẫu**. Màu đỏ chỉ cơ chính, màu hồng chỉ cơ phụ. Bật **Nhãn cơ** để xem tên nhóm cơ. Nhấn **Giải phẫu** để lần lượt đổi sang VĐV, Sứ Titan, Đồng KKP, Carbon và trở về kiểu ban đầu.
 - **Camera AI soi form (`assets/js/ai-coach.js`)**: xử lý 100% cục bộ bằng MediaPipe Pose (không tải video lên mạng), khung căn góc đứng cho người mới, bắt lỗi nhún cầu vai (Shoulder Shrug), chụp ảnh khoảnh khắc sai tư thế và tính rep công bằng khi đẩy/kéo nặng chậm.
 - **Trợ lý PT AI (`assets/js/chatbot.js`)**: Hybrid RAG đọc trực tiếp 86 bài tập + chỉ số BMI/TDEE cá nhân + tab **Dạy Bot** tự nạp kiến thức (hỗ trợ xuất/nhập JSON & tùy chọn Gemini API).
-- **Lịch tập 4 tuần**, **Dinh dưỡng (BMI/TDEE + 32 thực phẩm)**, **Động lực (32 thẻ lật + thở 64s)**, **Bấm giờ & tích điểm (tượng đồng 6 cấp)** và **Mô phỏng 10 ngày**.
+- **Lịch tập 4 tuần**, **Dinh dưỡng (BMI/TDEE + 32 thực phẩm)**, **Động lực (32 thẻ lật + thở 64s)**, **Bấm giờ & tích điểm (tượng đồng 6 cấp)**.
 
 ## Giao diện đen, trắng, đỏ
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,6 +10,14 @@
 <meta name="description" content="Ứng dụng chuẩn hóa kỹ thuật tập luyện toàn diện cho cả Calisthenics và Gym: mô hình AI 3D giải phẫu có dụng cụ tập, bấm chọn từng nhóm cơ gợi ý bài tập, Camera AI nhận diện lỗi sai &amp; ưu điểm theo thời gian thực, tính BMI/TDEE và lịch tập 4 tuần.">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="stylesheet" href="assets/css/dk-noir.css?v=2">
+<style>
+ #vw [data-v="hands"][hidden]{display:none!important}
+ @media(max-width:600px){
+   #stage #vw [data-v="hands"]{position:absolute;top:85px;right:-41px;max-width:43px;line-height:1.15;white-space:normal}
+ }
+ </style>
+ <link rel="stylesheet" href="assets/css/planner.css?v=10">
+<link rel="stylesheet" href="assets/css/studio.css?v=11">
 </head>
 <body data-view="tong-quan">
 
@@ -38,10 +46,28 @@
 <main id="app">
 <!-- ==================== TỔNG QUAN ==================== -->
 <div class="view on" id="tong-quan">
+  <section class="dk-hub" aria-label="Tổng quan tuần tập">
+    <div class="wrap">
+      <div class="dk-head"><div><div id="dkDate"></div><h1>Hôm nay</h1></div>
+      <button data-setup><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Tạo lịch</button></div>
+      <div id="dkWeek" aria-label="Lịch tuần"></div>
+      <div class="dk-board">
+        <article id="dkBanner">
+          <div class="ring" data-engrave aria-hidden="true"></div>
+          <img id="dkFigure" alt="" src="assets/images/studio/cuon-ta.webp">
+          <div id="dkMain" aria-live="polite"></div>
+        </article>
+        <div class="dk-side"><a href="#lich-trinh" id="dkStats"></a><div id="dkLog"></div></div>
+      </div>
+      <div class="dk-head dk-sub"><h2>Tập theo nhóm cơ</h2><a href="#luyen-tap">Thư viện ↗</a></div>
+      <div id="dkGroups"></div>
+      <div id="dkHistory"></div>
+    </div>
+  </section>
   <section class="hero">
     <div class="wrap hero-g">
       <div class="hero-copy">
-        <h1>Mỗi phút tập là một nét cơ được khắc lên cơ thể.</h1>
+        <h2 class="dk-quote">Mỗi phút tập là một nét cơ được khắc lên cơ thể.</h2>
         <p class="hero-lead">Tập đúng kỹ thuật tại nhà hoặc phòng gym. Mô hình 3D chỉ rõ cơ đang làm việc, camera chỉnh tư thế chạy ngay trên thiết bị của bạn.</p>
         <div class="hero-cta">
           <a class="btn pri" href="#luyen-tap">Chọn bài tập</a>
@@ -75,16 +101,14 @@
         <img src="assets/images/studio/cuon-ta.webp" width="960" height="960" alt="" loading="lazy">
         <img src="assets/images/studio/hit-dat.webp" width="960" height="960" alt="" loading="lazy">
         <img src="assets/images/studio/xa-kep.webp" width="960" height="960" alt="" loading="lazy">
-        <img src="assets/images/studio/day-vai.webp" width="960" height="960" alt="" loading="lazy">
       </div>
       <div class="ar-list">
         <h2 id="areasH">Tất cả cho một buổi tập trọn vẹn</h2>
         <a class="ar cur" href="#luyen-tap"><strong>Luyện tập</strong><span class="ar-d">Xem kỹ thuật từng bài, lỗi thường gặp và cách sửa, kèm mô hình 3D và camera chỉnh tư thế.</span><span class="ar-n"><b>86</b> bài tập</span></a>
-        <a class="ar" href="#lich-trinh"><strong>Lịch tập</strong><span class="ar-d">Lịch Push, Pull, Legs tự chia theo ngày rảnh. Ba tuần tăng tải, một tuần giảm tải.</span><span class="ar-n"><b>4</b> tuần</span></a>
+        <a class="ar" href="#lich-trinh"><strong>Lịch tập</strong><span class="ar-d">Chọn ngày rảnh, dụng cụ và thời gian. Lịch tự chia buổi tập và ngày nghỉ cho 4 tuần.</span><span class="ar-n"><b>4</b> tuần</span></a>
         <a class="ar" href="#dinh-duong"><strong>Dinh dưỡng</strong><span class="ar-d">Chỉ số BMI, năng lượng mỗi ngày, thực đơn mẫu và thực phẩm nên ưu tiên.</span><span class="ar-n"><b>32</b> thực phẩm</span></a>
         <a class="ar" href="#dong-luc"><strong>Động lực</strong><span class="ar-d">Chọn mức năng lượng để nhận buổi tập vừa sức, bài thở và thẻ động viên.</span><span class="ar-n"><b>32</b> thẻ</span></a>
         <a class="ar" href="#bam-gio"><strong>Bấm giờ</strong><span class="ar-d">Đồng hồ buổi tập tính điểm theo thời gian thật, tích lũy qua sáu cấp hình thể.</span><span class="ar-n"><b>12</b> điểm mỗi phút</span></a>
-        <a class="ar" href="#mo-phong"><strong>Mô phỏng</strong><span class="ar-d">Xem điểm, mỡ và cơ của một người tập đều thay đổi thế nào sau từng ngày.</span><span class="ar-n"><b>10</b> ngày</span></a>
       </div>
     </div>
   </section>
@@ -144,14 +168,14 @@
         <div class="lh-tools">
           <input class="search-in" id="exSearch" type="search" placeholder="Tìm bài tập bằng Việt / Anh…" aria-label="Tìm bài tập, vùng cơ hoặc dụng cụ" autocomplete="off">
           <button type="button" class="lt-filter-toggle" id="ltFilterBtn" aria-expanded="false" aria-controls="ltDrawer">Bộ lọc &amp; danh sách (<span data-ex-count>86</span>)</button>
-          <button type="button" class="ai-plan-btn" id="aiPlanToggleBtn" aria-expanded="false" aria-controls="aiPlanDrawer">Tạo lịch bằng AI</button>
+          <button type="button" class="ai-plan-btn" id="aiPlanToggleBtn" aria-expanded="false" aria-controls="aiPlanDrawer">Tự xếp lịch</button>
         </div>
       </div>
       <div class="ai-plan-drawer" id="aiPlanDrawer" hidden>
         <div class="ai-plan-hd">
           <div>
-            <b>Trợ lí DK · Tạo lịch tập cá nhân hóa</b>
-            <div class="ai-plan-stats" id="aiPlanProfileTxt">Đang đọc thể trạng từ hồ sơ…</div>
+            <b>Tự xếp lịch 4 tuần</b>
+            <div class="ai-plan-stats" id="aiPlanProfileTxt">Chọn ngày rảnh và dụng cụ. Lịch được tính ngay trên thiết bị của bạn.</div>
           </div>
           <button type="button" class="lt-close-drawer" id="aiPlanCloseBtn" style="display:inline-flex">Đóng</button>
         </div>
@@ -187,22 +211,25 @@
               <option value="6">6 buổi / tuần</option>
             </select>
           </label>
-          <label>Thời lượng mỗi buổi
+          <label>Thời lượng tối đa mỗi buổi
             <select id="apMins">
               <option value="20">20 phút</option>
               <option value="30" selected>30 phút</option>
               <option value="45">45 phút</option>
               <option value="60">60 phút</option>
+              <option value="75">75 phút</option>
+              <option value="90">90 phút</option>
             </select>
           </label>
-          <label>Tình trạng sức khỏe / lưu ý
-            <input id="apNote" type="text" placeholder="VD: đau gối nhẹ, tránh nhảy, ưu tiên vai giữa…">
+          <label>Dụng cụ ở nhà
+            <select id="apGear"><option value="basic">Tường và sàn</option><option value="bar">Có xà thấp</option><option value="full">Có xà thấp và xà cao</option><option value="db">Có đôi tạ đơn</option></select>
           </label>
         </div>
-        <div class="ai-plan-preview" id="aiPlanPreview">Cấu trúc tuần: <b>Full Body · Bụng, Cardio · Full Body</b></div>
+        <div id="apAvail" role="group" aria-label="Ngày rảnh"><b>Ngày rảnh</b><button type="button" data-avail="0" aria-pressed="false">T2</button><button type="button" data-avail="1" aria-pressed="false">T3</button><button type="button" data-avail="2" aria-pressed="false">T4</button><button type="button" data-avail="3" aria-pressed="false">T5</button><button type="button" data-avail="4" aria-pressed="false">T6</button><button type="button" data-avail="5" aria-pressed="false">T7</button><button type="button" data-avail="6" aria-pressed="false">CN</button></div>
+        <div class="ai-plan-preview" id="aiPlanPreview" aria-live="polite"></div>
         <div class="ai-plan-acts">
-          <button type="button" class="pri" id="aiPlanGenBtn">Tạo lịch tập bằng Trợ lí DK</button>
-          <a href="#bmi" style="font-size:13px;color:var(--co)">Cập nhật chiều cao, cân nặng</a>
+          <button type="button" class="pri" id="aiPlanGenBtn">Xem lịch đề xuất</button>
+          <small>Đổi ngày nếu lịch này chưa phù hợp.</small>
         </div>
         <div class="ai-plan-result" id="aiPlanResult" hidden>
           <div id="aiPlanOutput"></div>
@@ -222,8 +249,8 @@
           </div>
           <button type="button" class="lt-close-drawer" id="ltCloseDrawer">Đóng</button>
         </div>
-        <div class="fl" id="fl" role="group" aria-label="Lọc theo vùng cơ chính"></div>
-        <p id="exActiveFilter" hidden></p>
+        <div id="dkRail"></div><details id="dkMore"><summary>Lọc chi tiết</summary><div class="fl" id="fl" role="group" aria-label="Lọc theo vùng cơ chính"></div>
+        <p id="exActiveFilter" hidden></p></details>
         <div class="cards-bar">
           <label class="ex-lang" for="exLang">Tên bài
             <select id="exLang"><option value="vi">Tiếng Việt</option><option value="en" lang="en">English</option></select>
@@ -278,6 +305,7 @@
               <button class="sb" data-v="side" aria-pressed="false">Bên</button>
               <button class="sb" data-v="back" aria-pressed="false">Sau</button>
               <button class="sb" data-v="top" aria-pressed="false">Trên</button>
+              <button type="button" class="sb" data-v="hands" aria-pressed="false" hidden>Cận tay</button>
             </div>
             <div class="zm">
               <button class="sb" id="zin" aria-label="Phóng to">+</button>
@@ -501,7 +529,7 @@
       <h3 class="nu-h3">Thực phẩm cần thiết</h3>
       <div class="fl" id="nuCats" role="group" aria-label="Lọc nhóm thực phẩm"></div>
     </div>
-    <div class="foods" id="nuFoods"></div>
+    <button class="dk-start" data-journal>Nhật ký ăn uống hôm nay ↗</button><div class="foods" id="nuFoods"></div>
     <p class="note">Năng lượng và lượng đạm là ước tính tham khảo cho khẩu phần thông dụng. Nếu bạn đang mang thai, có bệnh lý như tiểu đường, bệnh thận, tim mạch hoặc đang dùng thuốc, hãy hỏi bác sĩ hay chuyên gia dinh dưỡng trước khi đổi chế độ ăn.</p>
   </div>
 </section>
@@ -511,21 +539,21 @@
 <div class="view" id="lich-trinh">
 <header class="vh">
   <div class="vh-pic" aria-hidden="true"><div class="ring" data-engrave></div><img src="assets/images/studio/chung-chan.webp" width="960" height="960" alt="" loading="lazy"></div>
-  <div class="wrap"><h2>Lịch tập 4 tuần</h2><p class="sub">Tập tại nhà, tại phòng gym hoặc kết hợp. Lịch tự chia Push, Pull, Legs theo ngày rảnh, tăng tải ba tuần rồi giảm tải ở tuần thứ tư.</p></div>
+  <div class="wrap"><h2>Lịch tập 4 tuần</h2><p class="sub">Chọn ngày rảnh và số phút tối đa. Lịch tự chia buổi tập, dành chỗ cho nghỉ ngơi và giảm tải ở tuần 4.</p></div>
 </header>
 <section id="lich" class="band">
   <div class="wrap">
-    <div class="pc">
+    <button class="dk-start" data-setup>Tự xếp lịch theo từng bước ↗</button><div class="pc">
       <fieldset><legend>Phong cách tập</legend><div class="seg" id="planMode"><button data-v="calisthenics">Calisthenics</button><button data-v="gym">Gym</button><button data-v="hybrid">Kết hợp</button></div></fieldset>
       <fieldset><legend>Mục tiêu</legend><div class="seg" id="goal"><button data-v="mus">Tăng cơ, chuẩn form</button><button data-v="fat">Giảm mỡ</button><button data-v="end">Sức bền</button></div></fieldset>
       <fieldset><legend>Trình độ</legend><div class="seg" id="lvl"><button data-v="0">Mới bắt đầu</button><button data-v="1">Trung bình</button><button data-v="2">Nâng cao</button></div></fieldset>
       <fieldset><legend>Ngày tập</legend><div class="seg" id="days"><button data-v="0">T2</button><button data-v="1">T3</button><button data-v="2">T4</button><button data-v="3">T5</button><button data-v="4">T6</button><button data-v="5">T7</button><button data-v="6">CN</button></div></fieldset>
-      <fieldset><legend>Mỗi buổi</legend><div class="seg" id="mins"><button data-v="20">20p</button><button data-v="30">30p</button><button data-v="45">45p</button><button data-v="60">60p</button></div></fieldset>
+      <fieldset><legend>Tối đa mỗi buổi</legend><div class="seg" id="mins"><button data-v="20">20p</button><button data-v="30">30p</button><button data-v="45">45p</button><button data-v="60">60p</button><button data-v="75">75p</button><button data-v="90">90p</button></div></fieldset>
     </div>
     <div id="splitSuggest">
       <div>
-        <span>Gợi ý chia buổi</span>
-        <b id="splitLabel">Push · Pull · Legs · Upper · Lower</b>
+        <span>Lịch tự xếp theo ngày rảnh</span>
+        <b id="splitLabel">Toàn thân A · Toàn thân B · Toàn thân A</b>
       </div>
       <div class="seg" id="splitPresets" role="group" aria-label="Chọn nhanh số buổi tập mỗi tuần">
         <button type="button" data-n="1">1 buổi</button>
@@ -536,6 +564,20 @@
         <button type="button" data-n="6">6 buổi</button>
       </div>
     </div>
+    <div class="dk-guide">
+      <div class="dk-gear">
+        <label id="homeGear">Dụng cụ ở nhà
+          <select id="planGear"><option value="basic">Tường và sàn</option><option value="bar">Có xà thấp</option><option value="full">Có xà thấp và xà cao</option><option value="db">Có đôi tạ đơn</option></select>
+        </label>
+        <label><input id="planIncrease" type="checkbox"> Tăng dần ở tuần 2–3 khi đã tập vững</label>
+      </div>
+      <p id="planWhy" aria-live="polite"></p>
+      <details><summary>Cách xếp lịch và lưu ý khi tập</summary>
+        <p>Lịch dành cho người lớn khỏe mạnh. Ưu tiên toàn thân khi các buổi cách ngày, xen kẽ thân trên và thân dưới nếu phải tập liền ngày. Người mới có tối đa ba buổi sức mạnh, các ngày còn lại tập nhẹ.</p>
+        <p>Chỉ bật tăng dần khi bạn hoàn thành các hiệp với tư thế ổn định và còn sức. Mỗi tuần thêm 1 lần hoặc 5 giây mỗi hiệp nếu thời gian cho phép. Tuần 4 tập nhẹ hơn. Nếu đau, hãy dừng bài. Khi đang chấn thương hoặc có hạn chế vận động, hãy hỏi chuyên gia trước khi tập.</p>
+        <p>Tham khảo <a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener">ACSM</a>, <a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842" target="_blank" rel="noopener">Mayo Clinic</a>, <a href="https://jeffnippard.com/products/fundamentals-hypertrophy-program" target="_blank" rel="noopener">Jeff Nippard</a> và <a href="https://www.nerdfitness.com/blog/beginner-body-weight-workout-burn-fat-build-muscle/" target="_blank" rel="noopener">Steve Kamb</a>.</p>
+      </details>
+    </div>
     <div class="sm">
       <div class="st"><span>Tuần này đã tập</span><b id="stDone">0/0</b><i class="pg"><u id="stBar"></u></i></div>
       <div class="st"><span>Năng lượng tiêu hao</span><b id="stK">0</b><small>kcal/tuần, ước tính theo MET</small></div>
@@ -543,7 +585,7 @@
     </div>
     <h3 class="h3">Chu kỳ 4 tuần</h3>
     <div class="ws" id="ws" role="group" aria-label="Xem tuần trong chu kỳ"></div>
-    <p class="rpe">RPE là mức gắng sức (thang 1–10): 7 còn dư ~3 rep, 8 còn 2 rep, 9 còn 1 rep. Bấm tên bài để xem 3D &amp; checklist form, bấm mũi tên để đổi sang bài cùng nhóm chuyển động.</p>
+    <p class="rpe">Mức gắng sức 6/10 là vừa sức, vẫn còn dư vài lần lặp. Mỗi buổi gồm 5 phút khởi động và 2 phút thả lỏng. Dừng khi đau. Chọn tên bài để xem cách tập.</p>
     <div class="rows" id="rows"></div>
     <div class="pa"><button id="undo">Hoàn tác đổi bài</button><button id="restart">Bắt đầu lại từ tuần 1</button></div>
   </div>
@@ -684,32 +726,6 @@
     <div class="wrap stages" id="prStages"></div>
   </section>
 
-  <section id="mo-phong" class="band">
-    <div class="wrap">
-      <div class="sec-top">
-        <div>
-          <h2>Anh Nam, 10 ngày, 10.000 điểm</h2>
-          <p class="sub">Anh Nam 25 tuổi, làm văn phòng, cao 1,70 m, nặng 72 kg, trước đây không tập đều. Mỗi ngày anh bấm giờ một buổi tập và tích điểm đúng theo luật ở trên. Xem bức tượng của anh thay đổi qua từng ngày cho tới khi đủ sáu múi.</p>
-        </div>
-        <div class="sim-ctl"><button type="button" class="pri" id="simPlay">Phát mô phỏng</button><button type="button" id="simReset">Về ngày 0</button></div>
-      </div>
-      <div class="sim-grid">
-        <div class="sim-stage">
-          <div class="sim-av" id="simAv"></div>
-          <div class="sim-watch"><span>Đồng hồ ngày <b id="simDayN">0</b></span><b id="simClock">00:00</b></div>
-        </div>
-        <div class="sim-panel">
-          <div class="sim-days" id="simDays" role="group" aria-label="Chọn ngày"></div>
-          <input type="range" id="simRange" min="0" max="10" step="1" value="0" aria-label="Kéo để chọn ngày mô phỏng">
-          <div class="sim-card" id="simCard"></div>
-          <dl class="sim-metrics" id="simMetrics"></dl>
-          <svg id="simChart" viewBox="0 0 560 230" role="img" aria-label="Biểu đồ điểm và tỉ lệ mỡ qua 10 ngày"></svg>
-          <div class="chart-leg"><span><i style="background:var(--red)"></i>Điểm cộng dồn</span><span><i style="background:var(--mut)"></i>Tỉ lệ mỡ minh họa</span></div>
-          <p class="note">Chỉ số cơ thể ở đây là minh họa gắn với điểm và đã nén thời gian để dễ hình dung. Ngoài đời, giảm 1 kg mỡ cần thâm hụt khoảng 7.700 kcal, và để lộ sáu múi thường cần vài tháng tập đều kết hợp ăn uống hợp lý. Điểm 10.000 là mốc kỷ luật, không phải lời hứa về số ngày.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 </div>
 
 <!-- ==================== NHÀ SÁNG LẬP (nội dung sửa trong assets/js/dk-founders.js) ==================== -->
@@ -737,6 +753,8 @@
   </section>
 </div>
 </main>
+<dialog id="dkSheet" aria-labelledby="dkTitle"><div class="dk-top"><span id="dkStep"></span><button aria-label="Đóng" data-close>×</button></div>
+<div id="dkBody"></div><div id="dkFoot"></div></dialog>
 
 <div class="lvl" id="lvUp" hidden role="dialog" aria-modal="true" aria-labelledby="lvUpName">
   <div class="lvl-card">
@@ -832,7 +850,7 @@
   <div class="pdn" id="plDn" hidden>
     <h2>Hoàn thành buổi tập</h2>
     <div class="pdk" id="plDk"></div>
-    <h3>Giãn cơ 3 phút</h3>
+    <h3>Sau khi tập</h3>
     <ul id="plCool"></ul>
     <div class="pb"><button class="pri" id="plSave">Đánh dấu đã tập</button><button id="plClose">Đóng</button></div>
   </div>
@@ -908,16 +926,18 @@
 </div>
 
 <script src="assets/vendor/three.min.js"></script>
-<script src="assets/js/data.js?v=20261220-cali2"></script>
+<script src="assets/js/data.js?v=studio9"></script>
 <script src="assets/js/exercise-aliases.js?v=studio2"></script>
 <script src="assets/js/exercise-library.js?v=studio2"></script>
-<script src="assets/js/dk-stations.js?v=studio2"></script>
+<script src="assets/js/dk-stations.js?v=studio9"></script>
 <script src="assets/js/dk-anatomy.js?v=studio2"></script>
-<script src="assets/js/mannequin3d-pro.js?v=bar-variants7"></script>
+<script src="assets/js/mannequin3d-pro.js?v=studio9"></script>
 <script src="assets/js/ai-coach.js?v=20261220-cali2"></script>
 <script src="assets/js/dk-patterns.js?v=2"></script>
 <script src="assets/js/dk-founders.js?v=2"></script>
-<script src="assets/js/app.js?v=noir1"></script>
-<script src="assets/js/chatbot.js?v=20261220-cali2"></script>
+<script src="assets/js/planner.js?v=11"></script>
+<script src="assets/js/app.js?v=11.1"></script>
+<script src="assets/js/chatbot.js?v=11.1"></script>
+<script src="assets/js/studio.js?v=11"></script>
 </body>
 </html>

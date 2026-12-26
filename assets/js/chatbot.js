@@ -273,7 +273,7 @@
     if (/(bao lau|may thang|6 mui|sau mui|mo bung|giam bung)/.test(q)) {
       return {
         text: `**Thời gian thấy kết quả & giảm mỡ bụng:**\n• **Sau 2–4 tuần:** Cảm nhận rõ khỏe hơn, đỡ mỏi, form chắc hơn.\n• **Sau 8–12 tuần:** Vóc dáng gọn rõ, cơ bắt đầu lên nét nếu tập đều 3–5 buổi/tuần.\n• **Lưu ý 6 múi:** Không thể đốt mỡ riêng vùng bụng bằng cách gập bụng 100 cái/ngày — cần **ăn thâm hụt nhẹ (~${nf(stats.cut)} kcal/ngày)** kết hợp tập toàn thân.`,
-        actions: [{ label: 'Xem Mô phỏng 10 ngày', type: 'nav', target: '#mo-phong' }]
+        actions: [{ label: 'Xem tiến độ của bạn', type: 'nav', target: '#ho-so' }]
       };
     }
 
@@ -309,18 +309,11 @@
       const modeName = { calisthenics: 'Calisthenics', gym: 'Gym', hybrid: 'Kết hợp' }[S.plan.mode] || 'Calisthenics';
       const goalName = { mus: 'Tăng cơ chuẩn form', fat: 'Giảm mỡ', end: 'Sức bền' }[S.plan.goal] || 'Tăng cơ';
       const daysCnt = (S.plan.days || []).length || 3;
-      const guide = (F && F.SPLIT_GUIDE) || {
-        6: 'Push · Pull · Legs · Rest · Push · Pull · Legs',
-        5: 'Push · Pull · Legs · Upper · Lower',
-        4: 'Upper · Lower · Upper · Lower',
-        3: 'Full Body · Bụng, Cardio · Full Body',
-        2: 'Full Body · Full Body',
-        1: 'Full Body'
-      };
-      const curSplit = guide[daysCnt] || guide[3];
-      const matchDay = q.match(/\b([1-6])\s*(?:buoi|ngay)/);
-      const pickNote = matchDay ? `\n\n👉 **Gợi ý chuẩn cho lịch ${matchDay[1]} buổi/tuần:** **${guide[matchDay[1]]}**` : '';
-      const text = `**Lịch tập hiện tại của bạn:** ${modeName} · Mục tiêu *${goalName}* · **${daysCnt} buổi/tuần** → **${curSplit}**.${pickNote}\n\n**Hệ thống lịch tập chuẩn DK Fitness (1–6 buổi/tuần):**\n• **6 buổi:** Push · Pull · Legs · Rest · Push · Pull · Legs\n• **5 buổi:** Push · Pull · Legs · Upper · Lower\n• **4 buổi:** Upper · Lower · Upper · Lower\n• **3 buổi:** Full Body · Bụng, Cardio · Full Body\n• **2 buổi:** Full Body · Full Body\n• **1 buổi:** Full Body`;
+      const match=q.match(/\b([1-6])\s*(?:buoi|ngay)/);
+      const planner=window.fitnha.planner;
+      const current=planner.structure(S.plan);
+      const pick=match?'\n\nGợi ý '+match[1]+' buổi · '+planner.structure({...S.plan,days:+match[1]}):'';
+      const text='**Lịch của bạn** · '+modeName+' · '+goalName+' · '+daysCnt+' buổi\n'+current+pick+'\n\nChọn ngày rảnh và mức tập. Giảm tải khi mệt, dừng bài nếu thấy đau.';
       actions.push({ label: 'Mở Lịch tập 4 tuần', type: 'nav', target: '#lich' });
       actions.push({ label: 'Lọc bài Người mới', type: 'filterBeg' });
       return { text, actions };
@@ -386,7 +379,7 @@
     const sysParts = [
       'Bạn là Trợ lí DK của ứng dụng web DK Fitness. Trả lời bằng tiếng Việt tự nhiên, ngắn gọn, thân thiện, dùng gạch đầu dòng dễ đọc.',
       'Nguyên tắc chuyên môn: ưu tiên an toàn khớp và chuẩn form; pha hạ xuống (eccentric) êm gọn, pha đẩy/kéo lên (concentric) nặng nên có độ chậm vẫn được tính là 1 rep chuẩn kỹ thuật.',
-      'Hệ thống gợi ý lịch tập CHUẨN của DK Fitness (LUÔN dùng đúng cấu trúc này khi tư vấn lịch tập theo số buổi/tuần):\n- 6 buổi: Push · Pull · Legs · Rest · Push · Pull · Legs\n- 5 buổi: Push · Pull · Legs · Upper · Lower\n- 4 buổi: Upper · Lower · Upper · Lower\n- 3 buổi: Full Body · Bụng, Cardio · Full Body\n- 2 buổi: Full Body · Full Body\n- 1 buổi: Full Body',
+      'Lịch hiện tại theo ngày rảnh của người tập là '+window.fitnha.planner.structure(S.plan)+'. Nếu đổi số buổi, dùng các gợi ý sau theo trình độ hiện tại. '+[1,2,3,4,5,6].map(days=>days+' buổi · '+window.fitnha.planner.structure({...S.plan,days})).join(' / '),
       `Hồ sơ người dùng hiện tại trên web: ${stats.w}kg, ${stats.h}cm, ${stats.age} tuổi, BMI ${stats.bmi.toFixed(1)}, TDEE ~${stats.tdee} kcal/ngày, giảm mỡ ~${stats.cut} kcal, tăng cơ ~${stats.gain} kcal, đạm ${stats.proLow}-${stats.proHigh}g/ngày, nước ${stats.water} lít/ngày, lịch tập ${S.plan.mode} (${(S.plan.days || []).length} buổi/tuần).`
     ];
     if (exHits.length) {
@@ -631,71 +624,6 @@
     updateModeLabel();
     $('#cbKeySave').textContent = 'Đã lưu ✓';
     setTimeout(() => { $('#cbKeySave').textContent = 'Lưu URL'; }, 1600);
-  };
-
-  /* Xuất API tạo lịch tập cá nhân hóa cho mục Luyện tập */
-  window.fitnha = window.fitnha || {};
-  window.fitnha.generatePlanAI = async function (cfg) {
-    const { stats, F } = getCtx();
-    const guide = (F && F.SPLIT_GUIDE) || {
-      6: 'Push · Pull · Legs · Rest · Push · Pull · Legs',
-      5: 'Push · Pull · Legs · Upper · Lower',
-      4: 'Upper · Lower · Upper · Lower',
-      3: 'Full Body · Bụng, Cardio · Full Body',
-      2: 'Full Body · Full Body',
-      1: 'Full Body'
-    };
-    const modeLabel = { calisthenics: 'Calisthenics tại nhà', gym: 'Gym phòng tập', hybrid: 'Kết hợp (Hybrid)' }[cfg.mode] || 'Calisthenics';
-    const goalLabel = { mus: 'Tăng cơ, chuẩn form', fat: 'Giảm mỡ giữ cơ', end: 'Sức bền & dẻo dai' }[cfg.goal] || 'Tăng cơ';
-    const lvlLabel = ['Mới bắt đầu', 'Trung bình', 'Nâng cao'][+cfg.lvl] || 'Mới bắt đầu';
-    const nDays = Math.min(6, Math.max(1, +cfg.days || 3));
-    const splitStr = guide[nDays] || guide[3];
-    const mins = +cfg.mins || 30;
-    const note = (cfg.note || '').trim();
-
-    const fallbackText = () => {
-      const kcal = cfg.goal === 'fat' ? stats.cut : cfg.goal === 'mus' ? stats.gain : stats.tdee;
-      const lines = [
-        `**Đề xuất lịch tập ${nDays} buổi/tuần (${modeLabel})**`,
-        `• **Cấu trúc tuần:** **${splitStr}**`,
-        `• **Thông số áp dụng:** ${goalLabel} · Trình độ *${lvlLabel}* · ${mins} phút/buổi`,
-        `• **Dinh dưỡng đi kèm:** ~**${nf(kcal)} kcal/ngày** · **${stats.proLow}–${stats.proHigh} g đạm/ngày** · **${stats.water} lít nước/ngày** (BMI hiện tại ${nf(stats.bmi, 1)})`
-      ];
-      if (note) lines.push(`• **Lưu ý sức khỏe bạn nhập:** *${note}* — hãy ưu tiên biên độ an toàn và tránh bài gây đau khớp nhói.`);
-      lines.push(`• **Nguyên tắc rep chuẩn:** Pha hạ xuống êm kiểm soát 2–3 giây; pha đẩy/kéo nặng chậm lại nhưng giữ vững form vẫn tính là 1 rep chuẩn.`);
-      lines.push(`\nBấm **"Áp dụng vào Lịch tập 4 tuần"** bên dưới để nạp ngay danh sách bài tập chi tiết cho từng ngày!`);
-      return lines.join('\n');
-    };
-
-    if (!deepseekUrl) return { text: fallbackText(), html: fmtMd(fallbackText()), source: 'local' };
-
-    const sys = [
-      'Bạn là Trợ lí DK — huấn luyện viên cá nhân AI của DK Fitness. Hãy thiết kế lịch tập cá nhân hóa ngắn gọn, rõ ràng, dễ làm bằng tiếng Việt.',
-      'BẮT BUỘC bám sát đúng cấu trúc split theo số buổi/tuần của DK Fitness.',
-      'Ghi rõ: (1) Lịch chia từng ngày trong tuần kèm 3–5 bài cụ thể + số hiệp x rep gọn gàng, (2) Lưu ý an toàn dựa trên thể trạng/chấn thương người dùng, (3) Mục tiêu calo/đạm/nước.',
-      'Nhớ nguyên tắc: xuống êm kiểm soát, lên nặng chậm vẫn giữ form là 1 rep chuẩn. Dùng gạch đầu dòng ngắn gọn, không quá dài.'
-    ].join('\n');
-
-    const userMsg = [
-      `Hồ sơ thể trạng: ${stats.w} kg, ${stats.h} cm, ${stats.age} tuổi, BMI ${stats.bmi.toFixed(1)}, TDEE ~${stats.tdee} kcal/ngày (giảm mỡ ~${stats.cut}, tăng cơ ~${stats.gain}, đạm ${stats.proLow}-${stats.proHigh}g/ngày, nước ${stats.water}L/ngày).`,
-      `Yêu cầu lịch tập: ${modeLabel}, mục tiêu ${goalLabel}, trình độ ${lvlLabel}, ${nDays} buổi/tuần (cấu trúc chuẩn: ${splitStr}), mỗi buổi ${mins} phút.`,
-      note ? `Tình trạng sức khỏe / lưu ý đặc biệt: ${note}` : 'Không có chấn thương đặc biệt.'
-    ].join('\n');
-
-    try {
-      const res = await fetch(deepseekUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'system', content: sys }, { role: 'user', content: userMsg }] })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.reply) throw new Error(data?.error || 'Worker error ' + res.status);
-      return { text: data.reply, html: fmtMd(data.reply), source: 'ai' };
-    } catch (err) {
-      console.warn('generatePlanAI fallback:', err);
-      const t = fallbackText();
-      return { text: t, html: fmtMd(t), source: 'local' };
-    }
   };
 
   renderKB();
